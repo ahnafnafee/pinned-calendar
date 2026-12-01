@@ -13,6 +13,8 @@ coroutines = "1.11.0"
 materialkolor = "4.1.1"
 junit = "4.13.2"
 robolectric = "4.16.1"
+billing = "9.1.0"
+fragment = "1.9.1"
 
 [libraries]
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
@@ -34,6 +36,8 @@ materialkolor = { module = "com.materialkolor:material-kolor", version.ref = "ma
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
 junit = { module = "junit:junit", version.ref = "junit" }
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
+androidx-fragment = { module = "androidx.fragment:fragment", version.ref = "fragment" }
+billing-ktx = { module = "com.android.billingclient:billing-ktx", version.ref = "billing" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

@@ -159,4 +159,10 @@
     <string name="sample_lunch">Priya के साथ दोपहर का भोजन</string>
     <string name="sample_passport">पासपोर्ट नवीनीकृत करें</string>
     <string name="sample_sprint_planning">स्प्रिंट योजना</string>
+    <string name="settings_support">विकास में सहयोग करें</string>
+    <string name="settings_support_caption">Pinned Calendar मुफ़्त है, इसमें कोई विज्ञापन या ट्रैकिंग नहीं है। अगर यह आपके काम आता है, तो आप इसके विकास में सहयोग कर सकते हैं।</string>
+    <string name="support_tip_button">टिप %1$s</string>
+    <string name="support_thanks">आपके सहयोग के लिए धन्यवाद!</string>
+    <string name="support_tips_unavailable">अभी टिप देना उपलब्ध नहीं है।</string>
+    <string name="support_opens_browser">आपके ब्राउज़र में खुलेगा</string>
 </resources>

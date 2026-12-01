@@ -40,7 +40,7 @@ builds the feature graphic (the one asset not in the design folder).
 - [ ] Fill **Data safety** (answers below) and **Content rating** (answers below)
 - [ ] Upload a signed **`.aab`** to a release track (build step below)
 - [ ] Set **App access** = all functionality available without special access
-- [ ] Declarations: contains ads = **No**, in-app purchases = **No**
+- [ ] Declarations: contains ads = **No**, in-app purchases = **Yes** (optional tips)
 
 ---
 
@@ -92,7 +92,7 @@ read is for on-device display only; nothing is transmitted.
 |---|---|
 | Privacy policy | URL above |
 | Ads | No |
-| In-app purchases | No |
+| In-app purchases | Yes: optional consumable tips (`tip_small`, `tip_medium`, `tip_large`); no features locked |
 | App access (login required?) | No — all features available to everyone |
 | Content rating | Everyone (from questionnaire) |
 | Target audience | 13+ (not designed for children) |

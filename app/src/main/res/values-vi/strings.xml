@@ -159,4 +159,10 @@
     <string name="sample_lunch">Ăn trưa với Priya</string>
     <string name="sample_passport">Gia hạn hộ chiếu</string>
     <string name="sample_sprint_planning">Lập kế hoạch sprint</string>
+    <string name="settings_support">Ủng hộ phát triển</string>
+    <string name="settings_support_caption">Pinned Calendar miễn phí, không quảng cáo hay theo dõi. Nếu ứng dụng hữu ích với bạn, bạn có thể ủng hộ việc phát triển.</string>
+    <string name="support_tip_button">Tặng %1$s</string>
+    <string name="support_thanks">Cảm ơn bạn đã ủng hộ!</string>
+    <string name="support_tips_unavailable">Hiện chưa thể tặng.</string>
+    <string name="support_opens_browser">Mở trong trình duyệt</string>
 </resources>

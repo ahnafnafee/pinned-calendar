@@ -159,4 +159,10 @@
     <string name="sample_lunch">Almoço com Priya</string>
     <string name="sample_passport">Renovar passaporte</string>
     <string name="sample_sprint_planning">Planeamento do sprint</string>
+    <string name="settings_support">Apoie o desenvolvimento</string>
+    <string name="settings_support_caption">O Pinned Calendar é gratuito, sem anúncios nem rastreamento. Se ele ajuda você, você pode apoiar o desenvolvimento.</string>
+    <string name="support_tip_button">Gorjeta de %1$s</string>
+    <string name="support_thanks">Obrigado pelo seu apoio!</string>
+    <string name="support_tips_unavailable">As gorjetas não estão disponíveis agora.</string>
+    <string name="support_opens_browser">Abre no seu navegador</string>
 </resources>

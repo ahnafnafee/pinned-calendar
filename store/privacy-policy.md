@@ -67,6 +67,9 @@ storage, and then uninstall it without keeping the data.
 - No accounts or sign-in.
 - No analytics, advertising, crash reporting, or third-party SDKs.
 - No data is sold or shared with anyone.
+- Optional tips in the Play Store version are processed entirely by Google Play.
+  The developer never receives payment details. The Ko-fi and GitHub Sponsors links
+  open in your browser and are governed by those services.
 
 ## Children
 

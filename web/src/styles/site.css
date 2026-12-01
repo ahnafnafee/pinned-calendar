@@ -236,6 +236,9 @@ html.js [data-reveal].in { opacity: 1; transform: none; }
 .final-cta h2 { font-size: clamp(38px, 6.4vw, 72px); line-height: 1; letter-spacing: -0.04em; }
 .final-cta .lead { margin: 18px auto 0; max-width: 460px; font-size: clamp(17px, 2.2vw, 20px); }
 .final-cta .btn { margin-top: 32px; }
+.final-cta .support-line { margin: 28px auto 0; max-width: 440px; color: var(--on-surface-variant); }
+.final-cta .support-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+.final-cta .support-actions .btn { margin-top: 14px; }
 
 /* footer */
 .site-footer { margin-top: clamp(64px, 10vw, 120px); background: var(--surface-container-low); border-radius: 40px 40px 0 0; }

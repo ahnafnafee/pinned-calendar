@@ -159,4 +159,10 @@
     <string name="sample_lunch">Almuerzo con Priya</string>
     <string name="sample_passport">Renovar pasaporte</string>
     <string name="sample_sprint_planning">Planificación del sprint</string>
+    <string name="settings_support">Apoya el desarrollo</string>
+    <string name="settings_support_caption">Pinned Calendar es gratis, sin anuncios ni rastreo. Si te resulta útil, puedes apoyar su desarrollo.</string>
+    <string name="support_tip_button">Propina de %1$s</string>
+    <string name="support_thanks">¡Gracias por tu apoyo!</string>
+    <string name="support_tips_unavailable">Las propinas no están disponibles ahora.</string>
+    <string name="support_opens_browser">Se abre en tu navegador</string>
 </resources>

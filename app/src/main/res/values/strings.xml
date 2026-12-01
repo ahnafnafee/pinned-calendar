@@ -223,4 +223,12 @@
     <string name="sample_lunch">Lunch with Priya</string>
     <string name="sample_passport">Renew passport</string>
     <string name="sample_sprint_planning">Sprint planning</string>
+    <string name="settings_support">Support development</string>
+    <string name="settings_support_caption">Pinned Calendar is free, with no ads or tracking. If it helps you, you can support its development.</string>
+    <string name="support_tip_button">Tip %1$s</string>
+    <string name="support_thanks">Thank you for your support!</string>
+    <string name="support_tips_unavailable">Tips are not available right now.</string>
+    <string name="support_opens_browser">Opens in your browser</string>
+    <string name="support_kofi" translatable="false">Ko-fi</string>
+    <string name="support_github_sponsors" translatable="false">GitHub Sponsors</string>
 </resources>

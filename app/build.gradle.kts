@@ -23,8 +23,8 @@ android {
         // Release builds receive these from the Release workflow via -PversionName /
         // -PversionCode (the code is derived from the semver version). Local builds use
         // the defaults below.
-        versionCode = (project.findProperty("versionCode") as String?)?.toInt() ?: 30301
-        versionName = (project.findProperty("versionName") as String?) ?: "3.3.1"
+        versionCode = (project.findProperty("versionCode") as String?)?.toInt() ?: 30400
+        versionName = (project.findProperty("versionName") as String?) ?: "3.4.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -78,6 +78,14 @@ dependencies {
     implementation(libs.androidx.graphics.shapes)
     implementation(libs.wavy.slider)
     implementation(libs.kotlinx.coroutines.android)
+    // Billing logs its own usage to Google through datatransport, which also adds INTERNET.
+    // The app promises no network access and no tracking, so the transport is left out;
+    // billing wraps every telemetry call in a catch-all and works without it.
+    implementation(libs.billing.ktx) {
+        exclude(group = "com.google.android.datatransport")
+    }
+    // Billing brings an old Fragment through Play services; ActivityResult needs 1.3.0 or later.
+    implementation(libs.androidx.fragment)
 
     debugImplementation(libs.androidx.ui.tooling)
 
