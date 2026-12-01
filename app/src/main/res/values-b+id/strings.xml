@@ -160,4 +160,10 @@
     <string name="sample_lunch">Makan siang dengan Priya</string>
     <string name="sample_passport">Perpanjang paspor</string>
     <string name="sample_sprint_planning">Perencanaan sprint</string>
+    <string name="settings_support">Dukung pengembangan</string>
+    <string name="settings_support_caption">Pinned Calendar gratis, tanpa iklan atau pelacakan. Jika bermanfaat, Anda bisa mendukung pengembangannya.</string>
+    <string name="support_tip_button">Tip %1$s</string>
+    <string name="support_thanks">Terima kasih atas dukungan Anda!</string>
+    <string name="support_tips_unavailable">Tip belum tersedia saat ini.</string>
+    <string name="support_opens_browser">Terbuka di browser</string>
 </resources>

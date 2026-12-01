@@ -159,4 +159,10 @@
     <string name="sample_lunch">Priya ile öğle yemeği</string>
     <string name="sample_passport">Pasaportu yenile</string>
     <string name="sample_sprint_planning">Sprint planlaması</string>
+    <string name="settings_support">Geliştirmeyi destekle</string>
+    <string name="settings_support_caption">Pinned Calendar ücretsizdir; reklam ve izleme içermez. İşine yarıyorsa geliştirilmesine destek olabilirsin.</string>
+    <string name="support_tip_button">%1$s bahşiş</string>
+    <string name="support_thanks">Desteğin için teşekkürler!</string>
+    <string name="support_tips_unavailable">Bahşiş şu anda kullanılamıyor.</string>
+    <string name="support_opens_browser">Tarayıcında açılır</string>
 </resources>

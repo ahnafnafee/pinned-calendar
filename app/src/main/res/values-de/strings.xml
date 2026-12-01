@@ -159,4 +159,10 @@
     <string name="sample_lunch">Mittagessen mit Priya</string>
     <string name="sample_passport">Reisepass erneuern</string>
     <string name="sample_sprint_planning">Sprint-Planung</string>
+    <string name="settings_support">Entwicklung unterstützen</string>
+    <string name="settings_support_caption">Pinned Calendar ist kostenlos, ohne Werbung und ohne Tracking. Wenn die App dir hilft, kannst du ihre Entwicklung unterstützen.</string>
+    <string name="support_tip_button">Trinkgeld %1$s</string>
+    <string name="support_thanks">Danke für deine Unterstützung!</string>
+    <string name="support_tips_unavailable">Trinkgeld ist gerade nicht verfügbar.</string>
+    <string name="support_opens_browser">Öffnet sich im Browser</string>
 </resources>

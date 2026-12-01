@@ -159,4 +159,10 @@
     <string name="sample_lunch">与 Priya 共进午餐</string>
     <string name="sample_passport">更新护照</string>
     <string name="sample_sprint_planning">迭代规划</string>
+    <string name="settings_support">支持开发</string>
+    <string name="settings_support_caption">Pinned Calendar 免费使用，没有广告，也不追踪你。如果它对你有帮助，欢迎支持开发。</string>
+    <string name="support_tip_button">打赏 %1$s</string>
+    <string name="support_thanks">感谢你的支持！</string>
+    <string name="support_tips_unavailable">暂时无法打赏。</string>
+    <string name="support_opens_browser">在浏览器中打开</string>
 </resources>

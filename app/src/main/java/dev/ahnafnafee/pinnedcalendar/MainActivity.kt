@@ -49,6 +49,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -142,6 +143,13 @@ import java.time.format.FormatStyle
 import java.time.format.TextStyle
 import java.util.Locale
 import kotlin.math.roundToInt
+import androidx.lifecycle.lifecycleScope
+import dev.ahnafnafee.pinnedcalendar.support.GITHUB_SPONSORS_URL
+import dev.ahnafnafee.pinnedcalendar.support.KOFI_URL
+import dev.ahnafnafee.pinnedcalendar.support.Tip
+import dev.ahnafnafee.pinnedcalendar.support.TipJar
+import dev.ahnafnafee.pinnedcalendar.support.TipJarState
+import dev.ahnafnafee.pinnedcalendar.support.installedFromPlay
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -151,6 +159,7 @@ private const val PRIVACY_POLICY_URL = "https://pinnedcalendar.ahnafnafee.dev/pr
 class MainActivity : ComponentActivity() {
 
     private val reloadTick = mutableIntStateOf(0)
+    private lateinit var tipJar: TipJar
 
     // Reloads the in-app agenda live when the calendar changes while the screen is visible
     // (e.g. a sync lands, or an event is added from a split-screen calendar).
@@ -178,6 +187,11 @@ class MainActivity : ComponentActivity() {
         runCatching { contentResolver.unregisterContentObserver(calendarObserver) }
     }
 
+    override fun onDestroy() {
+        tipJar.stop()
+        super.onDestroy()
+    }
+
     override fun onResume() {
         super.onResume()
         reloadTick.intValue++
@@ -196,6 +210,11 @@ class MainActivity : ComponentActivity() {
         val settings = SettingsRepository(applicationContext.settingsDataStore)
         val todos = TodoRepository(applicationContext.settingsDataStore)
         val activity = this
+        val fromPlay = installedFromPlay(this)
+        tipJar = TipJar(this, lifecycleScope).also { it.start() }
+        val openUrl: (String) -> Unit = { url ->
+            runCatching { activity.startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) }
+        }
 
         setContent {
             val s by settings.settings.collectAsState(initial = AppSettings())
@@ -207,6 +226,7 @@ class MainActivity : ComponentActivity() {
                 var ignoringBattery by remember { mutableStateOf(false) }
                 var agendaItems by remember { mutableStateOf<List<AgendaItem>>(emptyList()) }
                 var selectedTab by rememberSaveable { mutableStateOf(0) }
+                val tipState by tipJar.state.collectAsState()
 
                 LaunchedEffect(reloadTick.intValue) {
                     calendars = withContext(Dispatchers.IO) {
@@ -296,13 +316,11 @@ class MainActivity : ComponentActivity() {
                                 onRequestBatteryExemption = {
                                     runCatching { activity.startActivity(BatteryOptimization.requestIntent(activity)) }
                                 },
-                                onOpenPrivacyPolicy = {
-                                    runCatching {
-                                        activity.startActivity(
-                                            Intent(Intent.ACTION_VIEW, PRIVACY_POLICY_URL.toUri()),
-                                        )
-                                    }
-                                },
+                                onOpenPrivacyPolicy = { openUrl(PRIVACY_POLICY_URL) },
+                                tips = tipState,
+                                showOutsideLinks = !fromPlay,
+                                onTip = tipJar::give,
+                                onOpenUrl = openUrl,
                             )
                         }
 
@@ -375,7 +393,7 @@ private fun TodosTab(
             groupItems.forEach { todo ->
                 ListItem(
                     colors = transparentListItem(),
-                    modifier = Modifier.clickable { editingId = todo.id },
+                    modifier = Modifier.clickable { editingId = todo.id }.then(ListInset),
                     leadingContent = {
                         Checkbox(
                             checked = todo.completed,
@@ -1096,6 +1114,10 @@ private fun SettingsTab(
     onOpenNotificationSettings: () -> Unit,
     onRequestBatteryExemption: () -> Unit,
     onOpenPrivacyPolicy: () -> Unit,
+    tips: TipJarState,
+    showOutsideLinks: Boolean,
+    onTip: (Tip) -> Unit,
+    onOpenUrl: (String) -> Unit,
 ) {
     SettingsCard(stringResource(R.string.settings_notifications)) {
         CardItem(
@@ -1172,6 +1194,7 @@ private fun SettingsTab(
             val enabled = !s.excludedCalendarIds.contains(cal.id)
             ListItem(
                 colors = transparentListItem(),
+                modifier = ListInset,
                 leadingContent = { ColorDot(cal.colorHex) },
                 headlineContent = { Text(cal.name) },
                 trailingContent = {
@@ -1287,6 +1310,7 @@ private fun SettingsTab(
     SettingsCard(stringResource(R.string.settings_reliability)) {
         ListItem(
             colors = transparentListItem(),
+            modifier = ListInset,
             headlineContent = { Text(stringResource(R.string.settings_battery_title)) },
             supportingContent = {
                 Text(
@@ -1309,10 +1333,47 @@ private fun SettingsTab(
         )
     }
 
+    SettingsCard(stringResource(R.string.settings_support)) {
+        CardCaption(stringResource(R.string.settings_support_caption))
+        if (tips.thanked) {
+            Text(
+                stringResource(R.string.support_thanks),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp),
+            )
+        }
+        if (tips.tips.isNotEmpty()) {
+            ChipRow {
+                tips.tips.forEach { tip ->
+                    FilledTonalButton(onClick = { onTip(tip) }) {
+                        Text(stringResource(R.string.support_tip_button, tip.price))
+                    }
+                }
+            }
+        } else if (!showOutsideLinks && !tips.loading) {
+            CardCaption(stringResource(R.string.support_tips_unavailable))
+        }
+        // Play installs take tips through Play Billing only; other installs get the outside pages.
+        if (showOutsideLinks) {
+            listOf(
+                R.string.support_kofi to KOFI_URL,
+                R.string.support_github_sponsors to GITHUB_SPONSORS_URL,
+            ).forEach { (name, url) ->
+                ListItem(
+                    colors = transparentListItem(),
+                    modifier = Modifier.clickable { onOpenUrl(url) }.then(ListInset),
+                    headlineContent = { Text(stringResource(name)) },
+                    supportingContent = { Text(stringResource(R.string.support_opens_browser)) },
+                )
+            }
+        }
+    }
+
     SettingsCard(stringResource(R.string.settings_about)) {
         ListItem(
             colors = transparentListItem(),
-            modifier = Modifier.clickable(onClick = onOpenPrivacyPolicy),
+            modifier = Modifier.clickable(onClick = onOpenPrivacyPolicy).then(ListInset),
             headlineContent = { Text(stringResource(R.string.settings_privacy_title)) },
             supportingContent = { Text(stringResource(R.string.settings_privacy_subtitle)) },
         )
@@ -1441,6 +1502,7 @@ private fun SettingsCard(title: String, content: @Composable ColumnScope.() -> U
 private fun CardItem(title: String, subtitle: String? = null, trailing: @Composable () -> Unit) {
     ListItem(
         colors = transparentListItem(),
+        modifier = ListInset,
         headlineContent = { Text(title) },
         supportingContent = subtitle?.let { { Text(it) } },
         trailingContent = trailing,
@@ -1449,6 +1511,9 @@ private fun CardItem(title: String, subtitle: String? = null, trailing: @Composa
 
 @Composable
 private fun transparentListItem() = ListItemDefaults.colors(containerColor = Color.Transparent)
+
+// ListItem pads its content 16dp; titles, captions and chips in a card sit 20dp in, so rows add the difference.
+private val ListInset = Modifier.padding(horizontal = 4.dp)
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -1466,7 +1531,7 @@ private fun CardCaption(text: String) {
         text,
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(start = 20.dp, top = 10.dp, bottom = 2.dp),
+        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 2.dp),
     )
 }
 
