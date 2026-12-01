@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import ThemeSwitch from '../components/ThemeSwitch.astro';
-import { APP_NAME, GITHUB, RELEASES, PLAY_URL, PLAY_AVAILABLE, CONTACT_URL } from '../config.mjs';
+import { APP_NAME, GITHUB, RELEASES, PLAY_URL, PLAY_AVAILABLE, CONTACT_URL, KOFI, SPONSORS } from '../config.mjs';
 
 const playHref = PLAY_AVAILABLE ? PLAY_URL : RELEASES;
 const reps = Array.from({ length: 6 });
@@ -193,6 +193,11 @@ const cookie = (() => {
         <Fragment set:html={PlaySvg} />
         <span class="btn-store-label"><small>Get it on</small><b>Google Play</b></span>
       </a>
+      <p class="support-line">Find it useful? You can support its development.</p>
+      <div class="support-actions">
+        <a class="btn btn--tonal btn--sm" href={KOFI} target="_blank" rel="noopener">Support on Ko-fi</a>
+        <a class="btn btn--tonal btn--sm" href={SPONSORS} target="_blank" rel="noopener">Sponsor on GitHub</a>
+      </div>
     </div>
   </section>
   </main>
@@ -213,6 +218,8 @@ const cookie = (() => {
           <a href="#features">Features</a>
           <a href="#get">Download</a>
           <a href={GITHUB} target="_blank" rel="noopener">Source code</a>
+          <a href={KOFI} target="_blank" rel="noopener">Support on Ko-fi</a>
+          <a href={SPONSORS} target="_blank" rel="noopener">GitHub Sponsors</a>
         </div>
         <div class="foot-col">
           <div class="h">Legal</div>

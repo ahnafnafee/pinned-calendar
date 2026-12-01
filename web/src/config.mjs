@@ -15,5 +15,8 @@ export const PLAY_URL = `https://play.google.com/store/apps/details?id=${PACKAGE
 // false to fall back to the GitHub release if the Play listing is ever down.
 export const PLAY_AVAILABLE = true;
 
+export const KOFI = 'https://ko-fi.com/ahnafnafee';
+export const SPONSORS = 'https://github.com/sponsors/ahnafnafee';
+
 export const CONTACT = 'dynasty11studios@gmail.com';
 export const CONTACT_URL = 'https://www.ahnafnafee.dev';
