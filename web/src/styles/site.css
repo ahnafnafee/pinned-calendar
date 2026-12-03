@@ -198,6 +198,9 @@ html.js [data-reveal].in { opacity: 1; transform: none; }
 
 /* the wavy rule from the app's slider track, used once as the section break */
 .wave { display: block; height: 14px; margin-top: clamp(40px, 6vw, 72px); color: var(--primary); }
+/* The wave travels like the app's wavy slider track: one wavelength per loop, so it never jumps. */
+.wave-flow { animation: pcWave 1.6s linear infinite; }
+@keyframes pcWave { from { transform: translateX(0); } to { transform: translateX(56px); } }
 
 /* sections */
 .section { margin-top: clamp(64px, 10vw, 120px); }
@@ -290,7 +293,7 @@ html.js [data-reveal].in { opacity: 1; transform: none; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .rise, .phone-pin, .phone-sway, .tack, .notif-row, .notif-more, .marquee { animation: none !important; }
+  .rise, .phone-pin, .phone-sway, .tack, .notif-row, .notif-more, .marquee, .wave-flow { animation: none !important; }
   .rise, .phone-pin, .tack, .notif-row, .notif-more { opacity: 1 !important; transform: none !important; }
   .phone-pin, .tack { transform: translateX(-50%) !important; }
   html.js [data-reveal] { opacity: 1 !important; transform: none !important; transition: none !important; }
