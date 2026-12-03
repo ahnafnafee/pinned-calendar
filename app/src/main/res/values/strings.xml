@@ -233,4 +233,6 @@
     <string name="support_github_sponsors" translatable="false">GitHub Sponsors</string>
     <string name="support_rate_title">Rate on Google Play</string>
     <string name="support_rate_subtitle">A quick rating helps other people find the app</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_language_system">System default</string>
 </resources>

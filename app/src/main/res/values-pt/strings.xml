@@ -167,4 +167,6 @@
     <string name="support_opens_browser">Abre no seu navegador</string>
     <string name="support_rate_title">Avaliar no Google Play</string>
     <string name="support_rate_subtitle">Uma avaliação rápida ajuda outras pessoas a encontrar o app</string>
+    <string name="settings_language">Idioma</string>
+    <string name="settings_language_system">Padrão do sistema</string>
 </resources>

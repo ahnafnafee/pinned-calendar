@@ -167,4 +167,6 @@
     <string name="support_opens_browser">S’ouvre dans votre navigateur</string>
     <string name="support_rate_title">Noter sur Google Play</string>
     <string name="support_rate_subtitle">Une note rapide aide d’autres personnes à trouver l’app</string>
+    <string name="settings_language">Langue</string>
+    <string name="settings_language_system">Langue du système</string>
 </resources>

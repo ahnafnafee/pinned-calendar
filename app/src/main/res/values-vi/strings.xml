@@ -167,4 +167,6 @@
     <string name="support_opens_browser">Mở trong trình duyệt</string>
     <string name="support_rate_title">Đánh giá trên Google Play</string>
     <string name="support_rate_subtitle">Một lượt đánh giá nhanh giúp người khác tìm thấy ứng dụng</string>
+    <string name="settings_language">Ngôn ngữ</string>
+    <string name="settings_language_system">Mặc định của hệ thống</string>
 </resources>
