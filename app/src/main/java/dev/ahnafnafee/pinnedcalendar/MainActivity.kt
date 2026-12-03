@@ -146,6 +146,8 @@ import kotlin.math.roundToInt
 import androidx.lifecycle.lifecycleScope
 import dev.ahnafnafee.pinnedcalendar.support.GITHUB_SPONSORS_URL
 import dev.ahnafnafee.pinnedcalendar.support.KOFI_URL
+import dev.ahnafnafee.pinnedcalendar.support.ReviewPrompt
+import dev.ahnafnafee.pinnedcalendar.support.openPlayListing
 import dev.ahnafnafee.pinnedcalendar.support.Tip
 import dev.ahnafnafee.pinnedcalendar.support.TipJar
 import dev.ahnafnafee.pinnedcalendar.support.TipJarState
@@ -212,6 +214,8 @@ class MainActivity : ComponentActivity() {
         val activity = this
         val fromPlay = installedFromPlay(this)
         tipJar = TipJar(this, lifecycleScope).also { it.start() }
+        val review = ReviewPrompt(applicationContext.settingsDataStore)
+        lifecycleScope.launch { review.markSeen() }
         val openUrl: (String) -> Unit = { url ->
             runCatching { activity.startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) }
         }
@@ -289,7 +293,15 @@ class MainActivity : ComponentActivity() {
                                 agendaItems = agendaItems,
                                 todoList = todoList,
                                 onAdd = { title -> scope.launch { todos.add(title, System.currentTimeMillis()); refresh() } },
-                                onToggle = { id -> scope.launch { todos.toggle(id); refresh() } },
+                                onToggle = { id ->
+                                    // Checking off a to-do is the moment the app has just helped; uncompleting is not.
+                                    val completing = todoList.firstOrNull { it.id == id }?.completed == false
+                                    scope.launch {
+                                        todos.toggle(id)
+                                        refresh()
+                                        if (completing) review.onCompleted(activity, fromPlay)
+                                    }
+                                },
                                 onDelete = { id -> scope.launch { todos.delete(id); refresh() } },
                                 onUpdate = { t ->
                                     scope.launch {
@@ -321,6 +333,7 @@ class MainActivity : ComponentActivity() {
                                 showOutsideLinks = !fromPlay,
                                 onTip = tipJar::give,
                                 onOpenUrl = openUrl,
+                                onRate = { openPlayListing(activity) },
                             )
                         }
 
@@ -1118,6 +1131,7 @@ private fun SettingsTab(
     showOutsideLinks: Boolean,
     onTip: (Tip) -> Unit,
     onOpenUrl: (String) -> Unit,
+    onRate: () -> Unit,
 ) {
     SettingsCard(stringResource(R.string.settings_notifications)) {
         CardItem(
@@ -1354,6 +1368,12 @@ private fun SettingsTab(
         } else if (!showOutsideLinks && !tips.loading) {
             CardCaption(stringResource(R.string.support_tips_unavailable))
         }
+        ListItem(
+            colors = transparentListItem(),
+            modifier = Modifier.clickable(onClick = onRate).then(ListInset),
+            headlineContent = { Text(stringResource(R.string.support_rate_title)) },
+            supportingContent = { Text(stringResource(R.string.support_rate_subtitle)) },
+        )
         // Play installs take tips through Play Billing only; other installs get the outside pages.
         if (showOutsideLinks) {
             listOf(

@@ -166,4 +166,6 @@
     <string name="support_thanks">Terima kasih atas dukungan Anda!</string>
     <string name="support_tips_unavailable">Tip belum tersedia saat ini.</string>
     <string name="support_opens_browser">Terbuka di browser</string>
+    <string name="support_rate_title">Beri rating di Google Play</string>
+    <string name="support_rate_subtitle">Rating singkat membantu orang lain menemukan aplikasi ini</string>
 </resources>

@@ -165,4 +165,6 @@
     <string name="support_thanks">Desteğin için teşekkürler!</string>
     <string name="support_tips_unavailable">Bahşiş şu anda kullanılamıyor.</string>
     <string name="support_opens_browser">Tarayıcında açılır</string>
+    <string name="support_rate_title">Google Play\'de puan ver</string>
+    <string name="support_rate_subtitle">Kısa bir puan, başkalarının uygulamayı bulmasına yardımcı olur</string>
 </resources>

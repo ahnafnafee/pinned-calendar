@@ -23,8 +23,8 @@ android {
         // Release builds receive these from the Release workflow via -PversionName /
         // -PversionCode (the code is derived from the semver version). Local builds use
         // the defaults below.
-        versionCode = (project.findProperty("versionCode") as String?)?.toInt() ?: 30400
-        versionName = (project.findProperty("versionName") as String?) ?: "3.4.0"
+        versionCode = (project.findProperty("versionCode") as String?)?.toInt() ?: 30500
+        versionName = (project.findProperty("versionName") as String?) ?: "3.5.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -86,6 +86,7 @@ dependencies {
     }
     // Billing brings an old Fragment through Play services; ActivityResult needs 1.3.0 or later.
     implementation(libs.androidx.fragment)
+    implementation(libs.play.review.ktx)
 
     debugImplementation(libs.androidx.ui.tooling)
 

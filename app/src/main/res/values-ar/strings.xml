@@ -165,4 +165,6 @@
     <string name="support_thanks">شكرًا لدعمك!</string>
     <string name="support_tips_unavailable">الإكراميات غير متاحة حاليًا.</string>
     <string name="support_opens_browser">يُفتح في المتصفح</string>
+    <string name="support_rate_title">قيّم التطبيق على Google Play</string>
+    <string name="support_rate_subtitle">يساعد تقييمك السريع الآخرين في العثور على التطبيق</string>
 </resources>

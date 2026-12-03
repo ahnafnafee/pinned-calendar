@@ -165,4 +165,6 @@
     <string name="support_thanks">感谢你的支持！</string>
     <string name="support_tips_unavailable">暂时无法打赏。</string>
     <string name="support_opens_browser">在浏览器中打开</string>
+    <string name="support_rate_title">在 Google Play 上评分</string>
+    <string name="support_rate_subtitle">简单评个分，能帮助更多人发现这款应用</string>
 </resources>

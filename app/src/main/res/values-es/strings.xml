@@ -165,4 +165,6 @@
     <string name="support_thanks">¡Gracias por tu apoyo!</string>
     <string name="support_tips_unavailable">Las propinas no están disponibles ahora.</string>
     <string name="support_opens_browser">Se abre en tu navegador</string>
+    <string name="support_rate_title">Valorar en Google Play</string>
+    <string name="support_rate_subtitle">Una valoración rápida ayuda a otras personas a encontrar la app</string>
 </resources>
