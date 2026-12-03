@@ -165,4 +165,6 @@
     <string name="support_thanks">ご支援ありがとうございます！</string>
     <string name="support_tips_unavailable">現在チップはご利用いただけません。</string>
     <string name="support_opens_browser">ブラウザで開きます</string>
+    <string name="support_rate_title">Google Play で評価する</string>
+    <string name="support_rate_subtitle">評価をいただくと、ほかの人がアプリを見つけやすくなります</string>
 </resources>

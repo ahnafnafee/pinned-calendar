@@ -231,4 +231,6 @@
     <string name="support_opens_browser">Opens in your browser</string>
     <string name="support_kofi" translatable="false">Ko-fi</string>
     <string name="support_github_sponsors" translatable="false">GitHub Sponsors</string>
+    <string name="support_rate_title">Rate on Google Play</string>
+    <string name="support_rate_subtitle">A quick rating helps other people find the app</string>
 </resources>

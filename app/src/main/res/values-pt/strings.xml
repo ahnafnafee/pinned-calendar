@@ -165,4 +165,6 @@
     <string name="support_thanks">Obrigado pelo seu apoio!</string>
     <string name="support_tips_unavailable">As gorjetas não estão disponíveis agora.</string>
     <string name="support_opens_browser">Abre no seu navegador</string>
+    <string name="support_rate_title">Avaliar no Google Play</string>
+    <string name="support_rate_subtitle">Uma avaliação rápida ajuda outras pessoas a encontrar o app</string>
 </resources>

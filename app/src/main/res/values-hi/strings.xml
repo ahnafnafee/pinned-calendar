@@ -165,4 +165,6 @@
     <string name="support_thanks">आपके सहयोग के लिए धन्यवाद!</string>
     <string name="support_tips_unavailable">अभी टिप देना उपलब्ध नहीं है।</string>
     <string name="support_opens_browser">आपके ब्राउज़र में खुलेगा</string>
+    <string name="support_rate_title">Google Play पर रेटिंग दें</string>
+    <string name="support_rate_subtitle">एक छोटी-सी रेटिंग दूसरों को यह ऐप खोजने में मदद करती है</string>
 </resources>
