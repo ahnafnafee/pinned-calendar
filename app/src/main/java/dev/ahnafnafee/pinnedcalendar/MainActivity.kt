@@ -62,6 +62,10 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.annotation.RequiresApi
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -144,6 +148,7 @@ import java.time.format.TextStyle
 import java.util.Locale
 import kotlin.math.roundToInt
 import androidx.lifecycle.lifecycleScope
+import dev.ahnafnafee.pinnedcalendar.localization.AppLanguage
 import dev.ahnafnafee.pinnedcalendar.support.GITHUB_SPONSORS_URL
 import dev.ahnafnafee.pinnedcalendar.support.KOFI_URL
 import dev.ahnafnafee.pinnedcalendar.support.ReviewPrompt
@@ -1255,6 +1260,8 @@ private fun SettingsTab(
     }
 
     SettingsCard(stringResource(R.string.settings_appearance)) {
+        // Per-app languages are a system feature from Android 13; older versions follow the system language.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) LanguageRow()
         ChipRow {
             ThemeMode.entries.forEach { mode ->
                 PillChip(
@@ -1396,6 +1403,56 @@ private fun SettingsTab(
             modifier = Modifier.clickable(onClick = onOpenPrivacyPolicy).then(ListInset),
             headlineContent = { Text(stringResource(R.string.settings_privacy_title)) },
             supportingContent = { Text(stringResource(R.string.settings_privacy_subtitle)) },
+        )
+    }
+}
+
+@RequiresApi(Build.VERSION_CODES.TIRAMISU)
+@Composable
+private fun LanguageRow() {
+    val context = LocalContext.current
+    var picking by rememberSaveable { mutableStateOf(false) }
+    val current = remember { AppLanguage.current(context) }
+    ListItem(
+        colors = transparentListItem(),
+        modifier = Modifier.clickable { picking = true }.then(ListInset),
+        headlineContent = { Text(stringResource(R.string.settings_language)) },
+        supportingContent = {
+            Text(current?.let(AppLanguage::nativeName) ?: stringResource(R.string.settings_language_system))
+        },
+    )
+    if (picking) {
+        val options = remember { listOf<java.util.Locale?>(null) + AppLanguage.available(context).sortedBy(AppLanguage::nativeName) }
+        AlertDialog(
+            onDismissRequest = { picking = false },
+            title = { Text(stringResource(R.string.settings_language)) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    options.forEach { locale ->
+                        val selected = AppLanguage.isSelected(locale, current)
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .selectable(selected = selected, role = Role.RadioButton) {
+                                    picking = false
+                                    if (!selected) AppLanguage.set(context, locale)
+                                }
+                                .padding(vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RadioButton(selected = selected, onClick = null)
+                            Spacer(Modifier.width(16.dp))
+                            Text(
+                                locale?.let(AppLanguage::nativeName)
+                                    ?: stringResource(R.string.settings_language_system),
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { picking = false }) { Text(stringResource(R.string.action_cancel)) }
+            },
         )
     }
 }

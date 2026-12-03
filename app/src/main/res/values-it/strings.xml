@@ -167,4 +167,6 @@
     <string name="support_opens_browser">Si apre nel browser</string>
     <string name="support_rate_title">Valuta su Google Play</string>
     <string name="support_rate_subtitle">Una valutazione veloce aiuta altre persone a trovare l’app</string>
+    <string name="settings_language">Lingua</string>
+    <string name="settings_language_system">Predefinita di sistema</string>
 </resources>

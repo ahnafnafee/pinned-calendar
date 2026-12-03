@@ -167,4 +167,6 @@
     <string name="support_opens_browser">আপনার ব্রাউজারে খুলবে</string>
     <string name="support_rate_title">Google Play-এ রেটিং দিন</string>
     <string name="support_rate_subtitle">একটি ছোট রেটিং অন্যদের অ্যাপটি খুঁজে পেতে সাহায্য করে</string>
+    <string name="settings_language">ভাষা</string>
+    <string name="settings_language_system">সিস্টেমের ভাষা</string>
 </resources>
