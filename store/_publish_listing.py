@@ -3,7 +3,7 @@
 
 Three operations, all against an edit that is committed atomically:
   --listings              sync every localized store/listings/<locale>.md file
-  --screenshots            replace the en-US phone screenshots with store/screenshots/*.png
+  --screenshots            replace the phone screenshots with store/screenshots/*.png, clearing tablet and other-locale shots
                            (carousel order = filename sort order)
   --promote CODE           promote the release with versionCode CODE from the internal
                            track to production, carrying its release notes along
@@ -123,9 +123,17 @@ def sync_screenshots(api, edit_id):
     shots = sorted(SCREENSHOTS.glob("*.png"))
     if not shots:
         sys.exit(f"no screenshots found under {SCREENSHOTS}")
-    api.edits().images().deleteall(
-        packageName=PACKAGE, editId=edit_id, language=LANGUAGE, imageType="phoneScreenshots",
-    ).execute()
+    # Play shows tablet shots and other locales' shots too, so stale ones are cleared
+    # everywhere; locales without their own then fall back to the en-US set.
+    languages = {l["language"] for l in api.edits().listings().list(
+        packageName=PACKAGE, editId=edit_id).execute().get("listings", [])} | {LANGUAGE}
+    for language in sorted(languages):
+        for image_type in ("phoneScreenshots", "sevenInchScreenshots", "tenInchScreenshots"):
+            gone = api.edits().images().deleteall(
+                packageName=PACKAGE, editId=edit_id, language=language, imageType=image_type,
+            ).execute().get("deleted", [])
+            if gone:
+                print(f"cleared {len(gone)} {image_type} from {language}")
     for shot in shots:
         api.edits().images().upload(
             packageName=PACKAGE, editId=edit_id, language=LANGUAGE, imageType="phoneScreenshots",
