@@ -256,6 +256,8 @@ jobs:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: dev.ahnafnafee.pinnedcalendar
           releaseFiles: ${{ steps.artifacts.outputs.aab }}
+          # Lets Play Console show readable stack traces for the R8-obfuscated build.
+          mappingFile: app/build/outputs/mapping/release/mapping.txt
           # Per-version localized notes; the preflight guarantees all 15 files exist.
           whatsNewDirectory: distribution/whatsnew/${{ steps.ver.outputs.version_name }}
           tracks: internal
