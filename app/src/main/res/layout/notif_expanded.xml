@@ -11,6 +11,8 @@
         android:id="@+id/expanded_title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="1"
         android:textSize="13sp"
         android:textStyle="bold"
         android:paddingBottom="2dp"

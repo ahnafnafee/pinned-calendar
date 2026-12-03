@@ -6,6 +6,7 @@ import android.graphics.drawable.ColorDrawable
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.getSystemService
 import dev.ahnafnafee.pinnedcalendar.R
@@ -122,6 +123,29 @@ class AgendaNotificationBuilderTest {
             collapsedItems = 1,
         )
         assertNotNull(n.bigContentView)
+    }
+
+    @Test fun expanded_layout_leaves_room_for_overflow_and_counts_rows_it_omits() {
+        val sample = sampleContent()
+        val sections = List(3) { day ->
+            sample.sections.single().copy(header = "Day ${day + 1}", isToday = day == 0)
+        }
+        val content = sample.copy(headerCount = 7, sections = sections, moreCount = 1)
+        val notification = AgendaNotificationBuilder(ctx).build(
+            content,
+            NotificationPriority.NORMAL,
+            rowPaddingDp = 12,
+            rowHeightDp = 32,
+        )
+        val expanded = notification.bigContentView.apply(ctx, FrameLayout(ctx))
+        val rows = expanded.findViewById<LinearLayout>(R.id.expanded_container)
+        val shownRows = (0 until rows.childCount).count { rows.getChildAt(it).id == R.id.row_root }
+        assertTrue(shownRows in 1..5)
+        assertEquals(R.id.row_root, rows.getChildAt(rows.childCount - 1).id)
+
+        val more = expanded.findViewById<TextView>(R.id.expanded_more)
+        assertEquals(View.VISIBLE, more.visibility)
+        assertEquals("+${content.headerCount - shownRows} more this week", more.text.toString())
     }
 
     @Suppress("DEPRECATION") // legacy Notification.priority is the field this lever populates

@@ -167,6 +167,7 @@ class MainActivity : ComponentActivity() {
 
     private val reloadTick = mutableIntStateOf(0)
     private lateinit var tipJar: TipJar
+    private var observingCalendar = false
 
     // Reloads the in-app agenda live when the calendar changes while the screen is visible
     // (e.g. a sync lands, or an event is added from a split-screen calendar).
@@ -178,20 +179,28 @@ class MainActivity : ComponentActivity() {
 
     private val requestPerms =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+            observeCalendarWhileVisible()
             reloadTick.intValue++
             AgendaScheduler.refreshNow(this)
         }
 
-    override fun onStart() {
-        super.onStart()
-        runCatching {
+    private fun observeCalendarWhileVisible() {
+        (application as? App)?.observeCalendarWhileRunning()
+        if (observingCalendar ||
+            checkSelfPermission(Manifest.permission.READ_CALENDAR) != PackageManager.PERMISSION_GRANTED
+        ) return
+
+        observingCalendar = runCatching {
             contentResolver.registerContentObserver(CalendarContract.CONTENT_URI, true, calendarObserver)
-        }
+        }.isSuccess
     }
 
     override fun onStop() {
         super.onStop()
-        runCatching { contentResolver.unregisterContentObserver(calendarObserver) }
+        if (observingCalendar) {
+            contentResolver.unregisterContentObserver(calendarObserver)
+            observingCalendar = false
+        }
     }
 
     override fun onDestroy() {
@@ -201,7 +210,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        observeCalendarWhileVisible()
         reloadTick.intValue++
+        AgendaScheduler.refreshNow(this)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
