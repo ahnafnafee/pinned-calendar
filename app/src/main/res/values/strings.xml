@@ -147,7 +147,7 @@
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
     <string name="settings_material_you" translatable="false">Material You</string>
-    <string name="settings_material_you_subtitle">Use the wallpaper colour scheme</string>
+    <string name="settings_material_you_subtitle">Use the wallpaper color scheme</string>
     <string name="settings_amoled">AMOLED black</string>
     <string name="settings_amoled_subtitle">Pure-black surfaces in dark mode</string>
     <string name="settings_accent">Accent (used when Material You is off)</string>

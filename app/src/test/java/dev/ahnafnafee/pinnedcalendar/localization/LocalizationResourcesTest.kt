@@ -53,11 +53,7 @@ class LocalizationResourcesTest {
             representativeResources.forEach { resourceId ->
                 val localizedValue = context.getString(resourceId)
                 assertTrue("$languageTag resolved an empty string", localizedValue.isNotBlank())
-                // JDK 11 canonicalizes modern Indonesian "id" to legacy "in", while Android's
-                // BCP-47 resource qualifier remains "b+id". Lint verifies that catalog; this
-                // Robolectric assertion can still exercise the configured locale without
-                // reliably distinguishing its resource from the English fallback.
-                if (languageTag != "en" && languageTag != "id") {
+                if (languageTag != "en") {
                     assertNotEquals(
                         "$languageTag fell back to English for resource $resourceId",
                         englishContext.getString(resourceId),

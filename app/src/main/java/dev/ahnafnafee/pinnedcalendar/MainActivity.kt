@@ -719,7 +719,10 @@ private fun TodoEditorSheet(
             }
 
             CardCaption(stringResource(R.string.todo_priority))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 TodoPriority.entries.forEach { p ->
                     FilterChip(
                         selected = priority == p,
