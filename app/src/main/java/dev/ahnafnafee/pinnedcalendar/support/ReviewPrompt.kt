@@ -29,16 +29,17 @@ internal const val COMPLETIONS_BEFORE_ASK = 5
 internal const val MAX_ASKS = 3
 
 /**
- * Asks only after real use: a week since the first launch, five checked-off to-dos since the
- * last ask, at least 90 days between asks and at most three asks ever. Play also caps how often
- * its review sheet appears, so a request may show nothing.
+ * Asks once the user has had real use from the app: a week since the first launch, or five
+ * checked-off to-dos since the last ask, whichever comes first. The limits stay strict either
+ * way: 90 days between asks and three asks ever. Play also caps how often its review sheet
+ * appears, so a request may show nothing.
  */
-internal fun shouldAskForReview(s: ReviewState, now: Long): Boolean =
-    s.firstSeenAt > 0 &&
-        now - s.firstSeenAt >= DAYS_BEFORE_FIRST_ASK &&
-        s.completionsSinceAsk >= COMPLETIONS_BEFORE_ASK &&
-        s.timesAsked < MAX_ASKS &&
-        (s.lastAskedAt == 0L || now - s.lastAskedAt >= DAYS_BETWEEN_ASKS)
+internal fun shouldAskForReview(s: ReviewState, now: Long): Boolean {
+    val earned = (s.firstSeenAt > 0 && now - s.firstSeenAt >= DAYS_BEFORE_FIRST_ASK) ||
+        s.completionsSinceAsk >= COMPLETIONS_BEFORE_ASK
+    val allowed = s.timesAsked < MAX_ASKS && (s.lastAskedAt == 0L || now - s.lastAskedAt >= DAYS_BETWEEN_ASKS)
+    return earned && allowed
+}
 
 class ReviewPrompt(private val store: DataStore<Preferences>) {
 
