@@ -2,7 +2,7 @@ name: Play listing
 
 # Manual Play Console maintenance over the Android Publisher API, using the same
 # service-account secret as the Release workflow. Listing sync publishes all 15 locale
-# files atomically; screenshot sync replaces the en-US phone screenshots; promotion moves
+# files atomically; screenshot sync replaces the en-US and per-locale phone screenshots; promotion moves
 # an already-uploaded versionCode from the internal track to production at full rollout.
 on:
   workflow_dispatch:
@@ -13,7 +13,7 @@ on:
         type: boolean
         default: false
       sync_screenshots:
-        description: 'Replace the phone screenshots with store/screenshots/ and clear stale tablet and locale shots'
+        description: 'Replace the phone screenshots with store/screenshots/ (per-locale subfolders) and clear stale tablet shots'
         required: false
         type: boolean
         default: false

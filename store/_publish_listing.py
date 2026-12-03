@@ -3,8 +3,9 @@
 
 Three operations, all against an edit that is committed atomically:
   --listings              sync every localized store/listings/<locale>.md file
-  --screenshots            replace the phone screenshots with store/screenshots/*.png, clearing tablet and other-locale shots
-                           (carousel order = filename sort order)
+  --screenshots            replace the phone screenshots: store/screenshots/*.png for en-US and
+                           store/screenshots/<locale>/*.png for that listing; tablet shots and any
+                           other locale's shots are cleared (carousel order = filename sort order)
   --promote CODE           promote the release with versionCode CODE from the internal
                            track to production, carrying its release notes along
 
@@ -117,12 +118,23 @@ def sync_listings(api, edit_id):
     print(f"synced {len(bodies)} localized listings")
 
 
+def screenshot_sets() -> dict[str, list[Path]]:
+    """en-US from store/screenshots/*.png, other listings from store/screenshots/<locale>/*.png."""
+    sets = {LANGUAGE: sorted(SCREENSHOTS.glob("*.png"))}
+    for folder in sorted(p for p in SCREENSHOTS.iterdir() if p.is_dir()):
+        if folder.name not in EXPECTED_LISTING_LOCALES - {LANGUAGE}:
+            sys.exit(f"store/screenshots/{folder.name}: not a listing locale")
+        sets[folder.name] = sorted(folder.glob("*.png"))
+    for language, shots in sets.items():
+        if not 2 <= len(shots) <= 8:
+            sys.exit(f"{language}: Play needs 2 to 8 phone screenshots, found {len(shots)}")
+    return sets
+
+
 def sync_screenshots(api, edit_id):
     from googleapiclient.http import MediaFileUpload
 
-    shots = sorted(SCREENSHOTS.glob("*.png"))
-    if not shots:
-        sys.exit(f"no screenshots found under {SCREENSHOTS}")
+    sets = screenshot_sets()
     # Play shows tablet shots and other locales' shots too, so stale ones are cleared
     # everywhere; locales without their own then fall back to the en-US set.
     languages = {l["language"] for l in api.edits().listings().list(
@@ -134,13 +146,14 @@ def sync_screenshots(api, edit_id):
             ).execute().get("deleted", [])
             if gone:
                 print(f"cleared {len(gone)} {image_type} from {language}")
-    for shot in shots:
-        api.edits().images().upload(
-            packageName=PACKAGE, editId=edit_id, language=LANGUAGE, imageType="phoneScreenshots",
-            media_body=MediaFileUpload(str(shot), mimetype="image/png"),
-        ).execute()
-        print(f"uploaded {shot.name}")
-    print(f"replaced phone screenshots with {len(shots)} images")
+    for language, shots in sets.items():
+        for shot in shots:
+            api.edits().images().upload(
+                packageName=PACKAGE, editId=edit_id, language=language, imageType="phoneScreenshots",
+                media_body=MediaFileUpload(str(shot), mimetype="image/png"),
+            ).execute()
+            print(f"uploaded {language}/{shot.name}")
+    print(f"replaced phone screenshots for {len(sets)} languages")
 
 
 def promote(api, edit_id, version_code):
