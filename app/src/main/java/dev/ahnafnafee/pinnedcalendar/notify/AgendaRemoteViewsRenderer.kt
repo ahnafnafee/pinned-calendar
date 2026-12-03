@@ -5,12 +5,18 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Color
+import android.graphics.Paint
 import android.net.Uri
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import dev.ahnafnafee.pinnedcalendar.R
 import dev.ahnafnafee.pinnedcalendar.domain.model.NotificationContent
 import dev.ahnafnafee.pinnedcalendar.domain.model.NotificationRow
+import kotlin.math.ceil
+
+// The documented expanded custom-view limit can be this small, depending on Android version.
+private const val EXPANDED_CONTENT_HEIGHT_DP = 252
 
 class AgendaRemoteViewsRenderer(private val context: Context) {
 
@@ -156,29 +162,57 @@ class AgendaRemoteViewsRenderer(private val context: Context) {
             context.getString(R.string.agenda_week_header, content.headerCount),
         )
         rv.setTextColor(R.id.expanded_title, accent)
-        var clickReq = 200
-        for (section in content.sections) {
-            if (section.header.isNotEmpty() && (!section.isToday || showTodayHeader)) {
+        // System UI can clip a custom expanded view. Budget space for day headings and the
+        // overflow link before adding rows so the link stays available when the agenda is long.
+        val rowHeight = maxOf(dp(rowHeightDp.coerceIn(12, 32)), textHeight(rowTextSizeSp.coerceIn(11, 18))) +
+            2 * dp(rowPaddingDp.coerceIn(0, 12))
+        val dayHeaderHeight = textHeight(11) + dp(10)
+        val footerHeight = textHeight(12) + dp(18)
+        val contentHeight = (if (showHeader) textHeight(13) + dp(2) else 0) +
+            (if (useContentPadding) dp(8) else 0)
+        val rowBudget = dp(EXPANDED_CONTENT_HEIGHT_DP) - contentHeight
+        val sections = content.sections.filter { it.rows.isNotEmpty() }
+        fun hasHeading(header: String, isToday: Boolean) =
+            header.isNotEmpty() && (!isToday || showTodayHeader)
+
+        val totalHeight = sections.sumOf { section ->
+            section.rows.size * rowHeight +
+                if (hasHeading(section.header, section.isToday)) dayHeaderHeight else 0
+        }
+        val needsFooter = totalHeight > rowBudget || content.moreCount > 0
+        var remainingHeight = if (needsFooter) rowBudget - footerHeight else rowBudget
+        var shownRows = 0
+        for (section in sections) {
+            val showHeading = hasHeading(section.header, section.isToday)
+            val headingHeight = if (showHeading) dayHeaderHeight else 0
+            val rowsToShow = ((remainingHeight - headingHeight) / rowHeight)
+                .coerceIn(0, section.rows.size)
+            if (rowsToShow == 0) break
+            if (showHeading) {
                 val header = RemoteViews(context.packageName, R.layout.notif_day_header)
                 header.setTextViewText(R.id.day_header, section.header)
                 header.setTextColor(R.id.day_header, secondaryText)
                 rv.addView(R.id.expanded_container, header)
             }
-            for (r in section.rows) {
+            for (row in section.rows.take(rowsToShow)) {
                 rv.addView(
                     R.id.expanded_container,
-                    agendaRow(r, clickReq++, rowPaddingDp, rowTextSizeSp, rowHeightDp, timeColumnWidthDp),
+                    agendaRow(row, 200 + shownRows, rowPaddingDp, rowTextSizeSp, rowHeightDp, timeColumnWidthDp),
                 )
+                shownRows++
             }
+            remainingHeight -= headingHeight + rowsToShow * rowHeight
+            if (rowsToShow < section.rows.size) break
         }
-        if (content.moreCount > 0) {
+        val moreCount = content.headerCount - shownRows
+        if (moreCount > 0) {
             rv.setViewVisibility(R.id.expanded_more, View.VISIBLE)
             rv.setTextViewText(
                 R.id.expanded_more,
                 context.resources.getQuantityString(
                     R.plurals.agenda_more_this_week,
-                    content.moreCount,
-                    content.moreCount,
+                    moreCount,
+                    moreCount,
                 ),
             )
             rv.setTextColor(R.id.expanded_more, accent)
@@ -251,6 +285,15 @@ class AgendaRemoteViewsRenderer(private val context: Context) {
 
     private fun dp(value: Int): Int =
         (value * context.resources.displayMetrics.density).toInt()
+
+    private fun textHeight(sizeSp: Int): Int {
+        val metrics = Paint().apply {
+            textSize = TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_SP, sizeSp.toFloat(), context.resources.displayMetrics,
+            )
+        }.fontMetricsInt
+        return metrics.bottom - metrics.top
+    }
 
     /** Per-row tap: open the event in the calendar app; open this app for local to-dos. */
     private fun itemClickIntent(row: NotificationRow, requestCode: Int): PendingIntent =
