@@ -1,0 +1,51 @@
+name: Bug report
+description: Report a reproducible problem with Pinned Calendar
+title: '[Bug] '
+labels: [bug]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: Describe what happened and what you expected. A screenshot of the notification helps.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. Open Pinned Calendar.\n2. Add a to-do with a reminder.\n3. Describe the action that triggers the problem."
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      description: Shown on the Google Play page or in Android Settings > Apps > Pinned Calendar.
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Phone and Android version
+      placeholder: Pixel 8, Android 16
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      options:
+        - Pinned notification
+        - Reminders
+        - To-dos
+        - Calendar sync
+        - Translations
+        - Appearance
+        - Other
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs
+      description: Hide any calendar details you want to keep private before posting.
+      render: text
