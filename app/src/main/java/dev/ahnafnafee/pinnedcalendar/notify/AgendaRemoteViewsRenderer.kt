@@ -3,7 +3,6 @@ package dev.ahnafnafee.pinnedcalendar.notify
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.Paint
 import android.net.Uri
@@ -22,15 +21,6 @@ class AgendaRemoteViewsRenderer(private val context: Context) {
 
     private val taskColor = 0xFF80868B.toInt()
     private val fallbackColor = 0xFFE07F2C.toInt()
-
-    // The notification shade follows the system day/night setting. The app's own theme attrs
-    // (?android:textColorPrimary) resolve to the app theme, not the shade, so set text colours here.
-    private val isDark =
-        (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
-            Configuration.UI_MODE_NIGHT_YES
-    private val primaryText = if (isDark) 0xFFECECEC.toInt() else 0xFF1F1F1F.toInt()
-    private val secondaryText = if (isDark) 0xFFB0B5BB.toInt() else 0xFF5F6368.toInt()
-    private val accent = AccentResolver.accentColor(context)
 
     fun collapsed(
         content: NotificationContent,
@@ -62,19 +52,16 @@ class AgendaRemoteViewsRenderer(private val context: Context) {
         val rv = RemoteViews(context.packageName, R.layout.notif_collapsed)
         if (content.isEmpty) {
             rv.setTextViewText(R.id.collapsed_line, context.getString(R.string.agenda_empty))
-            rv.setTextColor(R.id.collapsed_line, primaryText)
             rv.setViewVisibility(R.id.collapsed_dot, View.INVISIBLE)
             rv.setTextViewText(R.id.collapsed_more, "")
         } else {
             rv.setViewVisibility(R.id.collapsed_dot, View.VISIBLE)
             rv.setTextViewText(R.id.collapsed_line, content.collapsedLine)
-            rv.setTextColor(R.id.collapsed_line, primaryText)
             rv.setInt(R.id.collapsed_dot, "setBackgroundColor", parseColor(content.collapsedColorHex))
             rv.setTextViewText(
                 R.id.collapsed_more,
                 if (content.headerCount > 1) "+${content.headerCount - 1}" else "",
             )
-            rv.setTextColor(R.id.collapsed_more, accent)
         }
         rv.setFloat(R.id.collapsed_line, "setTextSize", rowTextSizeSp.coerceIn(11, 18).toFloat())
         applyContentPadding(rv, useContentPadding, compact = true)
@@ -100,7 +87,6 @@ class AgendaRemoteViewsRenderer(private val context: Context) {
             row.setViewVisibility(R.id.row_bar, View.GONE)
             row.setViewVisibility(R.id.row_time, View.GONE)
             row.setTextViewText(R.id.row_title, context.getString(R.string.agenda_empty))
-            row.setTextColor(R.id.row_title, primaryText)
             row.setFloat(R.id.row_title, "setTextSize", rowTextSizeSp.coerceIn(11, 18).toFloat())
             rv.addView(R.id.collapsed_container, row)
             rv.setTextViewText(R.id.collapsed_more, "")
@@ -118,7 +104,6 @@ class AgendaRemoteViewsRenderer(private val context: Context) {
             if (section.header.isNotEmpty() && (!section.isToday || showTodayHeader)) {
                 val header = RemoteViews(context.packageName, R.layout.notif_day_header_compact)
                 header.setTextViewText(R.id.day_header, section.header)
-                header.setTextColor(R.id.day_header, secondaryText)
                 rv.addView(R.id.collapsed_container, header)
             }
             rows.forEach { row ->
@@ -134,7 +119,6 @@ class AgendaRemoteViewsRenderer(private val context: Context) {
         // of the included rows depending on Android version and device implementation.
         val hiddenCount = (content.headerCount - shownRows).coerceAtLeast(0)
         rv.setTextViewText(R.id.collapsed_more, if (hiddenCount > 0) "+$hiddenCount" else "")
-        rv.setTextColor(R.id.collapsed_more, accent)
         applyContentPadding(rv, useContentPadding, compact = true)
         return rv
     }
@@ -161,7 +145,6 @@ class AgendaRemoteViewsRenderer(private val context: Context) {
             R.id.expanded_title,
             context.getString(R.string.agenda_week_header, content.headerCount),
         )
-        rv.setTextColor(R.id.expanded_title, accent)
         // System UI can clip a custom expanded view. Budget space for day headings and the
         // overflow link before adding rows so the link stays available when the agenda is long.
         val rowHeight = maxOf(dp(rowHeightDp.coerceIn(12, 32)), textHeight(rowTextSizeSp.coerceIn(11, 18))) +
@@ -191,7 +174,6 @@ class AgendaRemoteViewsRenderer(private val context: Context) {
             if (showHeading) {
                 val header = RemoteViews(context.packageName, R.layout.notif_day_header)
                 header.setTextViewText(R.id.day_header, section.header)
-                header.setTextColor(R.id.day_header, secondaryText)
                 rv.addView(R.id.expanded_container, header)
             }
             for (row in section.rows.take(rowsToShow)) {
@@ -215,7 +197,6 @@ class AgendaRemoteViewsRenderer(private val context: Context) {
                     moreCount,
                 ),
             )
-            rv.setTextColor(R.id.expanded_more, accent)
             rv.setOnClickPendingIntent(R.id.expanded_more, AppLaunch.pendingIntent(context))
         } else {
             rv.setViewVisibility(R.id.expanded_more, View.GONE)
@@ -240,9 +221,7 @@ class AgendaRemoteViewsRenderer(private val context: Context) {
         }
         rv.setInt(R.id.row_bar, "setBackgroundColor", barColor)
         rv.setTextViewText(R.id.row_time, row.time)
-        rv.setTextColor(R.id.row_time, secondaryText)
         rv.setTextViewText(R.id.row_title, row.title)
-        rv.setTextColor(R.id.row_title, primaryText)
         rv.setOnClickPendingIntent(R.id.row_root, itemClickIntent(row, requestCode))
         applyRowAppearance(rv, rowPaddingDp, rowTextSizeSp, rowHeightDp, timeColumnWidthDp)
         return rv

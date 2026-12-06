@@ -24,7 +24,7 @@
         android:maxLines="1"
         android:ellipsize="end"
         android:textSize="14sp"
-        android:textColor="?android:attr/textColorPrimary" />
+        android:textColor="@color/notif_text_primary" />
 
     <TextView
         android:id="@+id/collapsed_more"
@@ -33,5 +33,5 @@
         android:layout_marginStart="8dp"
         android:maxLines="1"
         android:textSize="12sp"
-        android:textColor="?android:attr/textColorSecondary" />
+        android:textColor="@color/notif_accent" />
 </LinearLayout>
