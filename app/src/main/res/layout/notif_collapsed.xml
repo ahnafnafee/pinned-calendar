@@ -24,7 +24,7 @@
         android:maxLines="1"
         android:ellipsize="end"
         android:textSize="14sp"
-        android:textColor="@color/notif_text_primary" />
+        android:textAppearance="@style/TextAppearance.Compat.Notification.Title" />
 
     <TextView
         android:id="@+id/collapsed_more"
