@@ -6,9 +6,7 @@
     <!-- Overflow pill in the expanded notification; translucent so it sits on any shade surface. -->
     <color name="notif_more_bg">#141F1F1F</color>
 
-    <!-- Pinned agenda text. The shade resolves these when it draws the notification, so they follow
-         a day/night switch that happens while the notification is showing. -->
-    <color name="notif_text_primary">#1F1F1F</color>
-    <color name="notif_text_secondary">#5F6368</color>
+    <!-- Agenda text uses the notification text appearances, so the shade (including OEM translucent
+         shades) picks its color. The accent is resolved when the shade draws the notification. -->
     <color name="notif_accent">#E07F2C</color>
 </resources>

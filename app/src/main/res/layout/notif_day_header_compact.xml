@@ -8,4 +8,4 @@
     android:textSize="11sp"
     android:textStyle="bold"
     android:letterSpacing="0.06"
-    android:textColor="@color/notif_text_secondary" />
+    android:textAppearance="@style/TextAppearance.Compat.Notification" />
