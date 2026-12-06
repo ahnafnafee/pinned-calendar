@@ -6,6 +6,7 @@ on:
     paths: &dependency-paths
       - '**/*.gradle.kts'
       - 'gradle/libs.versions.toml'
+      - 'gradle.properties'
       - 'gradle/wrapper/gradle-wrapper.properties'
       - 'web/package.json'
       - 'web/package-lock.json'
@@ -51,6 +52,25 @@ jobs:
           # The action defaults to the PR head; the review needs this snapshot filed under the base commit.
           GITHUB_DEPENDENCY_GRAPH_SHA: ${{ github.event.pull_request.base.sha }}
           GITHUB_DEPENDENCY_GRAPH_REF: refs/heads/${{ github.event.pull_request.base.ref }}
+
+  # Fork code never runs with a write token, so Gradle changes from a fork get no snapshot; fail instead of passing unreviewed.
+  fork-gradle-guard:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          files=$(gh pr diff "$PR" --repo "$GITHUB_REPOSITORY" --name-only)
+          count=$(printf '%s\n' "$files" | grep -cE '(\.gradle\.kts|^gradle/libs\.versions\.toml|^gradle/wrapper/gradle-wrapper\.properties|^gradle\.properties)$' || true)
+          if [ "$count" -gt 0 ]; then
+            echo "::error::This fork pull request changes $count Gradle build file(s). Their dependencies cannot be resolved here, so a maintainer must review them."
+            exit 1
+          fi
 
   dependency-review:
     if: github.event_name == 'pull_request' && !cancelled() && !contains(needs.*.result, 'failure')
