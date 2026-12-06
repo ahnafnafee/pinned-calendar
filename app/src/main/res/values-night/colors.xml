@@ -5,4 +5,8 @@
 
     <!-- Overflow pill in the expanded notification; translucent so it sits on any shade surface. -->
     <color name="notif_more_bg">#1FFFFFFF</color>
+
+    <color name="notif_text_primary">#ECECEC</color>
+    <color name="notif_text_secondary">#B0B5BB</color>
+    <color name="notif_accent">#E07F2C</color>
 </resources>
