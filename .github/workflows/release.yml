@@ -1,12 +1,15 @@
 name: Release
 
-# Manual, production-release pipeline. Dispatch with a semver VERSION; it validates the
+# Production-release pipeline. CI dispatches it after every green push to main with an empty
+# version: the version is then derived from the Conventional Commits that touched the app
+# since the latest v* tag (breaking -> major, feat -> minor, fix/perf -> patch), and the run
+# exits without releasing when there are none. A manual dispatch can still name a VERSION. It validates the
 # version, builds a SIGNED release bundle (.aab for Play) and APK (for sideloading), and
 # publishes a GitHub release with a v<version> tag. Dispatch from the branch you want to
 # release (normally `main`).
 #
-# Google Play upload is OFF by default: it runs only when the "publish_to_play" box is
-# checked at dispatch, and then uploads the .aab to the internal-testing track with the
+# Google Play upload runs when the "publish_to_play" box is checked at dispatch, or for a
+# derived version that has release notes in distribution/whatsnew/<version>/. It uploads the .aab to the internal-testing track with the
 # localized release notes from distribution/whatsnew/<version>/whatsnew-<locale>.
 #
 # The version input is the single source of truth:
@@ -30,8 +33,14 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Release version, semver MAJOR.MINOR.PATCH (e.g. 1.4.1). Must be higher than the latest release.'
-        required: true
+        description: 'Release version, semver MAJOR.MINOR.PATCH (e.g. 1.4.1). Must be higher than the latest release. Leave empty to derive it from commits.'
+        required: false
+        default: ''
+        type: string
+      sha:
+        description: 'Commit to release. Leave empty for the head of the dispatched branch.'
+        required: false
+        default: ''
         type: string
       prerelease:
         description: 'Mark the GitHub release as a pre-release'
@@ -52,19 +61,41 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  version:
+    name: Resolve version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      sha: ${{ steps.v.outputs.sha }}
+      play: ${{ steps.v.outputs.play }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.sha || github.sha }}
+          fetch-depth: 0
+      - id: v
+        env:
+          VERSION: ${{ inputs.version }}
+          PUBLISH_TO_PLAY: ${{ inputs.publish_to_play }}
+        run: bash .github/release-version.sh "$VERSION" "$PUBLISH_TO_PLAY" >> "$GITHUB_OUTPUT"
+
   release:
     name: Build signed AAB + APK & publish release
+    needs: version
+    if: needs.version.outputs.version != ''
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v7
         with:
+          ref: ${{ needs.version.outputs.sha }}
           fetch-depth: 0 # need full history + tags for version validation and release notes
 
       - name: Validate version & derive versionCode
         id: ver
         env:
-          VERSION: ${{ inputs.version }}
+          VERSION: ${{ needs.version.outputs.version }}
         run: |
           set -euo pipefail
           ver="$VERSION"
@@ -112,7 +143,7 @@ jobs:
 
       # Play-only prerequisites stay gated so GitHub-only releases do not require Play access.
       - name: Preflight Play publish prerequisites
-        if: ${{ inputs.publish_to_play }}
+        if: needs.version.outputs.play == 'true'
         env:
           SA_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           VERSION_NAME: ${{ steps.ver.outputs.version_name }}
@@ -236,6 +267,7 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ steps.ver.outputs.tag }}
+          target_commitish: ${{ needs.version.outputs.sha }}
           name: Pinned Calendar v${{ steps.ver.outputs.version_name }}
           generate_release_notes: true
           prerelease: ${{ inputs.prerelease }}
@@ -247,7 +279,7 @@ jobs:
       # Off unless the dispatch box is checked. Runs last so the GitHub release is already
       # cut even if Play rejects the upload — you can then retry Play without rebuilding.
       - name: Upload AAB to Google Play (internal track)
-        if: ${{ inputs.publish_to_play }}
+        if: needs.version.outputs.play == 'true'
         # Third-party action that receives the Play service-account key — pinned to a full
         # commit SHA (not the moving @v1 tag) so a tag repoint can't swap in code that reads
         # the secret. Bump deliberately when upgrading; SHA is v1.1.5.

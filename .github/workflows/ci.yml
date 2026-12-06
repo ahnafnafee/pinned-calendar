@@ -86,3 +86,17 @@ jobs:
             ~/.gradle/caches
             ~/.gradle/wrapper
           key: ${{ steps.gradle-cache.outputs.cache-primary-key }}
+
+  # Release.yml derives the version from commits and exits without releasing when no app change needs one.
+  release:
+    name: Dispatch release
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [automation, test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run release.yml --repo "$GITHUB_REPOSITORY" --ref main -f sha="$GITHUB_SHA"
