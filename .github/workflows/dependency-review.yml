@@ -32,9 +32,25 @@ jobs:
           java-version: '17'
       - uses: gradle/actions/dependency-submission@v6
 
+  submit-base-gradle:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/dependency-submission@v6
+
   dependency-review:
     if: github.event_name == 'pull_request' && !cancelled() && needs.submit-gradle.result != 'failure'
-    needs: submit-gradle
+    needs: [submit-gradle, submit-base-gradle]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
