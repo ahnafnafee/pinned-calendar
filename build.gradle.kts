@@ -1,9 +1,15 @@
-// AGP brings Bouncy Castle 1.79, which has critical advisories; the build classpath uses a patched release.
+// AGP (build and lint classpaths) and Robolectric (tests) bring Bouncy Castle releases with critical
+// advisories; every classpath resolves the patched release instead.
 buildscript {
-    dependencies {
-        constraints {
-            listOf("bcprov", "bcpkix", "bcutil").forEach { classpath("org.bouncycastle:$it-jdk18on:1.87") }
-        }
+    val bouncyCastle = providers.gradleProperty("bouncyCastleVersion").get()
+    configurations.configureEach {
+        resolutionStrategy.eachDependency { if (requested.group == "org.bouncycastle") useVersion(bouncyCastle) }
+    }
+}
+subprojects {
+    val bouncyCastle = providers.gradleProperty("bouncyCastleVersion").get()
+    configurations.configureEach {
+        resolutionStrategy.eachDependency { if (requested.group == "org.bouncycastle") useVersion(bouncyCastle) }
     }
 }
 
