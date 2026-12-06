@@ -1,0 +1,46 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+reviews:
+  profile: chill
+  request_changes_workflow: false
+  auto_approvals:
+    enabled: false
+  review_progress: false
+  poem: false
+  assess_linked_issues: true
+  related_issues: true
+  auto_review:
+    enabled: true
+    auto_incremental_review: true
+    drafts: false
+  path_instructions:
+    - path: "app/src/main/java/dev/ahnafnafee/pinnedcalendar/notify/**"
+      instructions: |
+        Prioritize changes that could stop the pinned notification from posting
+        or updating, leave stale content after a day, time zone, locale or
+        day/night change, or exceed the custom view height so rows are clipped.
+        Flag reminder alarms that could fire twice, never fire, or survive a
+        deleted or completed to-do.
+    - path: "app/src/main/java/dev/ahnafnafee/pinnedcalendar/{data,work}/**"
+      instructions: |
+        Prioritize changes that could lose or corrupt saved settings or to-dos,
+        read calendars without permission, or schedule work that never stops.
+        Flag missing coverage for those paths when it would catch a regression.
+    - path: "app/src/main/res/values-*/strings.xml"
+      instructions: |
+        Flag translations that change the meaning of a control or message, break
+        placeholders or plurals, or leave text untranslated. Skip equivalent
+        wording and punctuation preferences.
+    - path: "app/proguard-rules.pro"
+      instructions: |
+        Release builds use R8. Flag rules that hide a real missing class, or code
+        that now depends on reflection, class names or enum names that R8 could
+        rename or remove.
+    - path: "distribution/whatsnew/**"
+      instructions: |
+        Each file is Play "What's new" text for one locale: plain text, at most
+        500 characters. Flag a claim that the release does not support and a
+        language that does not match the file's locale.
+    - path: ".github/workflows/**"
+      instructions: |
+        Check token scope, fork safety, and handling of untrusted issue and
+        pull request input.
