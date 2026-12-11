@@ -148,6 +148,9 @@ import java.time.format.TextStyle
 import java.util.Locale
 import kotlin.math.roundToInt
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.Lifecycle
+import com.google.android.play.core.appupdate.AppUpdateManagerFactory
+import dev.ahnafnafee.pinnedcalendar.support.startImmediateUpdateIfAvailable
 import dev.ahnafnafee.pinnedcalendar.localization.AppLanguage
 import dev.ahnafnafee.pinnedcalendar.support.GITHUB_SPONSORS_URL
 import dev.ahnafnafee.pinnedcalendar.support.KOFI_URL
@@ -167,6 +170,12 @@ class MainActivity : ComponentActivity() {
 
     private val reloadTick = mutableIntStateOf(0)
     private lateinit var tipJar: TipJar
+    private val fromPlay by lazy { installedFromPlay(this) }
+    private val updateManager by lazy { AppUpdateManagerFactory.create(this) }
+    private var promptedVersion = -1
+    private val updateLauncher = registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {
+        // A canceled update leaves the agenda usable for the rest of this launch.
+    }
     private var observingCalendar = false
 
     // Reloads the in-app agenda live when the calendar changes while the screen is visible
@@ -210,13 +219,27 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        if (fromPlay) checkForImmediateUpdate()
         observeCalendarWhileVisible()
         reloadTick.intValue++
         AgendaScheduler.refreshNow(this)
     }
 
+    private fun checkForImmediateUpdate() {
+        updateManager.appUpdateInfo.addOnSuccessListener(this) { info ->
+            if (!lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) || isFinishing) return@addOnSuccessListener
+            promptedVersion = updateManager.startImmediateUpdateIfAvailable(info, updateLauncher, promptedVersion)
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt("promptedUpdateVersion", promptedVersion)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        promptedVersion = savedInstanceState?.getInt("promptedUpdateVersion", -1) ?: -1
         enableEdgeToEdge()
 
         val needed = buildList {
@@ -228,7 +251,6 @@ class MainActivity : ComponentActivity() {
         val settings = SettingsRepository(applicationContext.settingsDataStore)
         val todos = TodoRepository(applicationContext.settingsDataStore)
         val activity = this
-        val fromPlay = installedFromPlay(this)
         tipJar = TipJar(this, lifecycleScope).also { it.start() }
         val review = ReviewPrompt(applicationContext.settingsDataStore)
         lifecycleScope.launch { review.markSeen() }

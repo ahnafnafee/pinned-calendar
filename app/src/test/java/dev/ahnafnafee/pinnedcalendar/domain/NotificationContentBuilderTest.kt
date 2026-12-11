@@ -11,11 +11,12 @@ import java.time.Clock
 import java.time.Instant
 import java.time.LocalTime
 import java.time.ZoneId
+import java.util.Locale
 
 class NotificationContentBuilderTest {
     private val zone = ZoneId.of("America/New_York")
     private val clock = Clock.fixed(Instant.parse("2026-06-01T06:00:00Z"), zone)
-    private val builder = NotificationContentBuilder(DayBucketer(clock, zone))
+    private val builder = NotificationContentBuilder(DayBucketer(clock, zone, locale = Locale.US))
 
     private fun item(daysAhead: Long, h: Int, title: String, kind: ItemKind = ItemKind.EVENT, completed: Boolean = false): AgendaItem {
         val date = java.time.LocalDate.now(clock.withZone(zone)).plusDays(daysAhead)
@@ -47,6 +48,18 @@ class NotificationContentBuilderTest {
         assertEquals(12, c.headerCount)
     }
 
+    @Test fun collapsed_future_event_shows_its_local_date_before_the_time() {
+        val c = builder.build(listOf(item(1, 23, "Dinner")), DisplaySettings())
+        assertEquals("Tue 2 · 11:00 PM Dinner", c.collapsedLine)
+        assertEquals("Dinner", c.sections.single().rows.single().title)
+    }
+
+    @Test fun collapsed_all_day_event_shows_its_date_with_grouping_disabled() {
+        val event = item(3, 0, "Holiday").copy(allDay = true)
+        val c = builder.build(listOf(event), DisplaySettings(groupByDay = false))
+        assertEquals("Thu 4 · All day Holiday", c.collapsedLine)
+    }
+
     @Test fun hides_completed_tasks_when_enabled() {
         val items = listOf(item(0, 9, "open"), item(0, 10, "done", ItemKind.TASK, completed = true))
         val c = builder.build(items, DisplaySettings(hideCompletedTasks = true))
@@ -59,6 +72,6 @@ class NotificationContentBuilderTest {
         val c = builder.build(items, DisplaySettings(groupByDay = false))
         assertEquals(1, c.sections.size)
         assertEquals("", c.sections[0].header)
-        assertEquals(2, c.sections[0].rows.size)
+        assertEquals(listOf("A", "Tue 2 · B"), c.sections.single().rows.map { it.title })
     }
 }
