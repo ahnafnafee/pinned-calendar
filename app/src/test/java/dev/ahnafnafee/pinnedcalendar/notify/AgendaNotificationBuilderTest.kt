@@ -11,6 +11,11 @@ import android.widget.TextView
 import androidx.core.content.getSystemService
 import dev.ahnafnafee.pinnedcalendar.R
 import dev.ahnafnafee.pinnedcalendar.data.NotificationPriority
+import dev.ahnafnafee.pinnedcalendar.data.DisplaySettings
+import dev.ahnafnafee.pinnedcalendar.domain.DayBucketer
+import dev.ahnafnafee.pinnedcalendar.domain.NotificationContentBuilder
+import dev.ahnafnafee.pinnedcalendar.domain.model.AgendaItem
+import dev.ahnafnafee.pinnedcalendar.domain.model.ItemKind
 import dev.ahnafnafee.pinnedcalendar.domain.model.DaySection
 import dev.ahnafnafee.pinnedcalendar.domain.model.NotificationContent
 import dev.ahnafnafee.pinnedcalendar.domain.model.NotificationRow
@@ -22,12 +27,45 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneId
+import java.util.Locale
 
 @RunWith(RobolectricTestRunner::class)
 class AgendaNotificationBuilderTest {
 
     private val ctx = RuntimeEnvironment.getApplication()
     private val mgr = ctx.getSystemService<NotificationManager>()!!
+
+    @Test fun future_date_reaches_compact_and_expanded_views_and_rolls_over_at_local_midnight() {
+        val zone = ZoneId.of("America/New_York")
+        val event = AgendaItem("1", ItemKind.EVENT, "Pizza con Concordia", Instant.parse("2026-12-12T23:00:00Z"))
+        val later = event.copy(id = "2", title = "Later", start = event.start!!.plusSeconds(3600))
+        val midnight = Instant.parse("2026-12-12T05:00:00Z")
+        for (grouped in listOf(true, false)) {
+            for (today in listOf(false, true)) {
+                val clock = Clock.fixed(if (today) midnight else midnight.minusSeconds(1), zone)
+                val content = NotificationContentBuilder(DayBucketer(clock, zone, true, Locale.US))
+                    .build(listOf(event, later), DisplaySettings(groupByDay = grouped))
+                fun build(rows: Int) = AgendaNotificationBuilder(ctx).build(
+                    content, NotificationPriority.NORMAL, collapsedItems = rows, showTodayHeader = false,
+                )
+                val single = build(1)
+                val view = single.contentView.apply(ctx, FrameLayout(ctx))
+                val prefix = if (today) "" else "Sat 12 · "
+                assertEquals("${prefix}18:00 Pizza con Concordia", view.findViewById<TextView>(R.id.collapsed_line).text)
+                for (rows in listOf(build(2).contentView, single.bigContentView)) {
+                    val rendered = rows.apply(ctx, FrameLayout(ctx))
+                    assertEquals("18:00", rendered.findViewById<TextView>(R.id.row_time).text)
+                    val title = if (grouped) event.title else prefix + event.title
+                    assertEquals(title, rendered.findViewById<TextView>(R.id.row_title).text)
+                    val header = rendered.findViewById<TextView>(R.id.day_header)
+                    if (grouped && !today) assertEquals("TOMORROW · SAT 12", header.text) else assertNull(header)
+                }
+            }
+        }
+    }
 
     private fun sampleContent() = NotificationContent(
         headerCount = 2,
