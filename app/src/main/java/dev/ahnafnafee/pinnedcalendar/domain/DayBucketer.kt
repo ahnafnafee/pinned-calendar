@@ -30,9 +30,9 @@ class DayBucketer(
     private val timeFmt = DateTimeFormatter.ofPattern(timePattern, locale)
     private val dayHeaderFmt = DateTimeFormatter.ofPattern(dayHeaderPattern, locale)
 
-    fun bucket(items: List<AgendaItem>): List<DaySection> {
+    fun bucket(items: List<AgendaItem>, groupByDay: Boolean = true): List<DaySection> {
         val today = LocalDate.now(clock.withZone(zone))
-        return items.filter { it.start != null }
+        val sections = items.filter { it.start != null }
             .groupBy { it.start!!.atZone(zone).toLocalDate() }
             .toSortedMap()
             .map { (date, dayItems) ->
@@ -41,10 +41,25 @@ class DayBucketer(
                     isToday = date == today,
                     rows = dayItems
                         .sortedWith(compareByDescending<AgendaItem> { it.allDay }.thenBy { it.start })
-                        .map { toRow(it) },
+                        .map { item ->
+                            val row = toRow(item)
+                            if (groupByDay) row else row.copy(title = withDate(row.title, date, today))
+                        },
                 )
             }
+        return if (groupByDay || sections.isEmpty()) sections
+        else listOf(DaySection("", isToday = false, rows = sections.flatMap { it.rows }))
     }
+
+    fun collapsedLine(item: AgendaItem): String {
+        val date = requireNotNull(item.start).atZone(zone).toLocalDate()
+        val row = toRow(item)
+        val summary = listOf(row.time, row.title).filter { it.isNotBlank() }.joinToString(" ")
+        return withDate(summary, date, LocalDate.now(clock.withZone(zone)))
+    }
+
+    private fun withDate(text: String, date: LocalDate, today: LocalDate): String =
+        if (date == today) text else "${dayHeaderFmt.format(date)} · $text"
 
     private fun headerFor(date: LocalDate, today: LocalDate): String {
         val label = dayHeaderFmt.format(date).uppercase(locale)
