@@ -88,6 +88,7 @@ dependencies {
     // Billing brings an old Fragment through Play services; ActivityResult needs 1.3.0 or later.
     implementation(libs.androidx.fragment)
     implementation(libs.play.review.ktx)
+    implementation(libs.play.update)
 
     debugImplementation(libs.androidx.ui.tooling)
 
