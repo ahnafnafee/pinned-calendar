@@ -25,9 +25,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-const val KOFI_URL = "https://ko-fi.com/ahnafnafee"
-const val GITHUB_SPONSORS_URL = "https://github.com/sponsors/ahnafnafee"
-
 /** Consumable Play products, smallest first; each can be bought any number of times. */
 internal val TIP_PRODUCT_IDS = listOf("tip_small", "tip_medium", "tip_large")
 
@@ -41,9 +38,7 @@ data class TipJarState(
 )
 
 /**
- * Tips through Google Play Billing. Play distribution must take tips this way rather than
- * through an outside payment page, so [installedFromPlay] hides the Ko-fi and Sponsors links
- * in a Play install. Tips are consumed right away so the same tip can be given again.
+ * Tips through Google Play Billing. Tips are consumed so they can be given again.
  */
 class TipJar(private val activity: Activity, private val scope: CoroutineScope) : PurchasesUpdatedListener {
 

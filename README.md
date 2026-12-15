@@ -20,8 +20,6 @@ No sign-in, no cloud, no internet permission. Your schedule never leaves the pho
 [![][ci-shield]][ci-link]
 [![][downloads-shield]][releases-link]
 [![][license-shield]][license-link]<br/>
-[![Support on Ko-fi][kofi-badge]][kofi-link]
-[![Sponsor on GitHub][sponsor-badge]][sponsor-link]
 
 <a href="https://play.google.com/store/apps/details?id=dev.ahnafnafee.pinnedcalendar"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" height="64" alt="Get it on Google Play" /></a>
 
@@ -257,12 +255,9 @@ Have an idea? [Open an issue][issues-link].
 
 ## Support development
 
-Pinned Calendar is free and open source, with no ads or tracking. If it helps you, you can support its development:
+Pinned Calendar is free and open source, with no ads or tracking.
 
-[![Support on Ko-fi][kofi-badge]][kofi-link]
-[![Sponsor on GitHub][sponsor-badge]][sponsor-link]
-
-The Play Store version also has an optional tip jar in **Settings > Support development**, paid through Google Play. Tips unlock nothing: every feature stays free for everyone.
+The Play Store version has an optional tip jar in **Settings > Support development**, paid through Google Play. Tips unlock nothing: every feature stays free for everyone.
 
 <div align="right">
 
@@ -306,8 +301,6 @@ Released under the MIT License. See [`LICENSE`](LICENSE).
 [compose-shield]: https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?logo=jetpackcompose&logoColor=white&style=flat-square
 [downloads-shield]: https://img.shields.io/github/downloads/ahnafnafee/pinned-calendar/total?label=Downloads&style=flat-square&color=E07F2C
 [issues-link]: https://github.com/ahnafnafee/pinned-calendar/issues
-[kofi-badge]: https://img.shields.io/badge/Ko--fi-Support-FF5E5B?logo=ko-fi&logoColor=white&style=flat-square
-[kofi-link]: https://ko-fi.com/ahnafnafee
 [kotlin-link]: https://kotlinlang.org
 [kotlin-shield]: https://img.shields.io/badge/Kotlin-2.2-7F52FF?logo=kotlin&logoColor=white&style=flat-square
 [license-link]: LICENSE
@@ -318,8 +311,6 @@ Released under the MIT License. See [`LICENSE`](LICENSE).
 [platform-shield]: https://img.shields.io/badge/Platform-Android-3DDC84?logo=android&logoColor=white&style=flat-square
 [play-link]: https://play.google.com/store/apps/details?id=dev.ahnafnafee.pinnedcalendar
 [play-shield]: https://img.shields.io/badge/Google%20Play-Pinned%20Calendar-01875F?logo=googleplay&logoColor=white&style=flat-square
-[sponsor-badge]: https://img.shields.io/badge/GitHub%20Sponsors-Sponsor-EA4AAA?logo=githubsponsors&logoColor=white&style=flat-square
-[sponsor-link]: https://github.com/sponsors/ahnafnafee
 [privacy-link]: https://pinnedcalendar.ahnafnafee.dev/privacy/
 [release-shield]: https://img.shields.io/github/v/release/ahnafnafee/pinned-calendar?sort=semver&style=flat-square&color=E07F2C
 [releases-link]: https://github.com/ahnafnafee/pinned-calendar/releases/latest
