@@ -152,8 +152,6 @@ import androidx.lifecycle.Lifecycle
 import com.google.android.play.core.appupdate.AppUpdateManagerFactory
 import dev.ahnafnafee.pinnedcalendar.support.startImmediateUpdateIfAvailable
 import dev.ahnafnafee.pinnedcalendar.localization.AppLanguage
-import dev.ahnafnafee.pinnedcalendar.support.GITHUB_SPONSORS_URL
-import dev.ahnafnafee.pinnedcalendar.support.KOFI_URL
 import dev.ahnafnafee.pinnedcalendar.support.ReviewPrompt
 import dev.ahnafnafee.pinnedcalendar.support.openPlayListing
 import dev.ahnafnafee.pinnedcalendar.support.Tip
@@ -368,9 +366,8 @@ class MainActivity : ComponentActivity() {
                                 },
                                 onOpenPrivacyPolicy = { openUrl(PRIVACY_POLICY_URL) },
                                 tips = tipState,
-                                showOutsideLinks = !fromPlay,
+                                showPlayTips = fromPlay,
                                 onTip = tipJar::give,
-                                onOpenUrl = openUrl,
                                 onRate = { openPlayListing(activity) },
                             )
                         }
@@ -1169,9 +1166,8 @@ private fun SettingsTab(
     onRequestBatteryExemption: () -> Unit,
     onOpenPrivacyPolicy: () -> Unit,
     tips: TipJarState,
-    showOutsideLinks: Boolean,
+    showPlayTips: Boolean,
     onTip: (Tip) -> Unit,
-    onOpenUrl: (String) -> Unit,
     onRate: () -> Unit,
 ) {
     SettingsCard(stringResource(R.string.settings_notifications)) {
@@ -1391,7 +1387,7 @@ private fun SettingsTab(
     }
 
     SettingsCard(stringResource(R.string.settings_support)) {
-        CardCaption(stringResource(R.string.settings_support_caption))
+        if (showPlayTips) CardCaption(stringResource(R.string.settings_support_caption))
         if (tips.thanked) {
             Text(
                 stringResource(R.string.support_thanks),
@@ -1408,7 +1404,7 @@ private fun SettingsTab(
                     }
                 }
             }
-        } else if (!showOutsideLinks && !tips.loading) {
+        } else if (showPlayTips && !tips.loading) {
             CardCaption(stringResource(R.string.support_tips_unavailable))
         }
         ListItem(
@@ -1417,20 +1413,6 @@ private fun SettingsTab(
             headlineContent = { Text(stringResource(R.string.support_rate_title)) },
             supportingContent = { Text(stringResource(R.string.support_rate_subtitle)) },
         )
-        // Play installs take tips through Play Billing only; other installs get the outside pages.
-        if (showOutsideLinks) {
-            listOf(
-                R.string.support_kofi to KOFI_URL,
-                R.string.support_github_sponsors to GITHUB_SPONSORS_URL,
-            ).forEach { (name, url) ->
-                ListItem(
-                    colors = transparentListItem(),
-                    modifier = Modifier.clickable { onOpenUrl(url) }.then(ListInset),
-                    headlineContent = { Text(stringResource(name)) },
-                    supportingContent = { Text(stringResource(R.string.support_opens_browser)) },
-                )
-            }
-        }
     }
 
     SettingsCard(stringResource(R.string.settings_about)) {
