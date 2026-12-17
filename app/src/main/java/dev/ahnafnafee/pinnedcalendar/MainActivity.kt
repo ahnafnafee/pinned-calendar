@@ -1560,7 +1560,6 @@ private fun CalendarFileControls(
 
     fun connect(uri: Uri, fileName: String) {
         val name = uri.toString()
-        if (selected?.folder == name && selected.name == fileName) return
         scope.launch {
             val valid = withContext(Dispatchers.IO) { files.canOpen(uri, fileName) }
             val granted = valid && runCatching {
