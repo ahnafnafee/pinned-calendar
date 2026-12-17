@@ -21,7 +21,7 @@ class AgendaNotifier(
     suspend fun refresh() {
         val settings = SettingsRepository(context.applicationContext.settingsDataStore)
         val s = settings.snapshot()
-        val items = AgendaRepository(context, clock).agenda(s.windowMode, s.excludedCalendarIds)
+        val items = AgendaRepository(context, clock).agenda(s.windowMode, s.excludedCalendarIds, s.onlyCalendarId, s.calendarFile)
         val locale = context.resources.configuration.locales[0]
         val bucketer = DayBucketer(
             clock,

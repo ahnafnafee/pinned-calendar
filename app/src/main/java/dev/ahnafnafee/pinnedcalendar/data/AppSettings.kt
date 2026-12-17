@@ -1,5 +1,7 @@
 package dev.ahnafnafee.pinnedcalendar.data
 
+import dev.ahnafnafee.pinnedcalendar.data.calendar.CalendarFile
+
 enum class WindowMode(val days: Long) {
     TODAY(1),
     THREE_DAYS(3),
@@ -34,6 +36,8 @@ data class AppSettings(
     val doubleSwipeDismiss: Boolean = false,
     val windowMode: WindowMode = WindowMode.THIS_WEEK,
     val excludedCalendarIds: Set<String> = emptySet(),
+    val onlyCalendarId: String? = null,
+    val calendarFile: CalendarFile? = null,
     val groupByDay: Boolean = true,
     val hideCompletedTasks: Boolean = true,
     val maxItems: Int = 6,

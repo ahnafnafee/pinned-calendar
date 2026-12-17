@@ -16,10 +16,23 @@ import java.time.ZoneId
 
 @RunWith(RobolectricTestRunner::class)
 class CalendarEventsDataSourceTest {
-    private data class Event(val title: String, val begin: String, val end: String, val allDay: Boolean)
+    private data class Event(
+        val title: String,
+        val begin: String,
+        val end: String,
+        val allDay: Boolean,
+        val calendarId: Long = 1,
+    )
 
     // Emulate the provider's raw UTC overlap query, including instances touching either endpoint.
-    private fun read(zone: String, from: String, until: String, vararg events: Event): List<String> {
+    private fun read(
+        zone: String,
+        from: String,
+        until: String,
+        vararg events: Event,
+        excludedCalendarIds: Set<String> = emptySet(),
+        onlyCalendarId: String? = null,
+    ): List<String> {
         val provider = object : ContentProvider() {
             override fun onCreate() = true
             override fun query(uri: Uri, projection: Array<out String>?, selection: String?,
@@ -30,7 +43,7 @@ class CalendarEventsDataSourceTest {
                     val begin = Instant.parse(event.begin).toEpochMilli()
                     val end = Instant.parse(event.end).toEpochMilli()
                     if (begin <= hi && end >= lo) cursor.newRow()
-                        .add(Instances.EVENT_ID, index.toLong()).add(Instances.CALENDAR_ID, 1)
+                        .add(Instances.EVENT_ID, index.toLong()).add(Instances.CALENDAR_ID, event.calendarId)
                         .add(Instances.TITLE, event.title).add(Instances.BEGIN, begin).add(Instances.END, end)
                         .add(Instances.ALL_DAY, if (event.allDay) 1 else 0).add(Instances.CALENDAR_COLOR, 0)
                 }
@@ -43,8 +56,27 @@ class CalendarEventsDataSourceTest {
         }
         ShadowContentResolver.registerProviderInternal("com.android.calendar", provider)
         return CalendarEventsDataSource(RuntimeEnvironment.getApplication(), ZoneId.of(zone))
-            .eventsInWindow(Instant.parse(from).toEpochMilli(), Instant.parse(until).toEpochMilli())
+            .eventsInWindow(
+                Instant.parse(from).toEpochMilli(),
+                Instant.parse(until).toEpochMilli(),
+                excludedCalendarIds,
+                onlyCalendarId,
+            )
             .map { it.title }
+    }
+
+    @Test fun single_selection_includes_only_the_chosen_calendar_even_if_previously_excluded() {
+        val begin = "2026-12-13T09:00:00Z"
+        val end = "2026-12-13T10:00:00Z"
+        val result = read(
+            "UTC", "2026-12-13T00:00:00Z", "2026-12-14T00:00:00Z",
+            Event("Personal", begin, end, false, calendarId = 1),
+            Event("Work", begin, end, false, calendarId = 2),
+            Event("New calendar", begin, end, false, calendarId = 3),
+            excludedCalendarIds = setOf("2"),
+            onlyCalendarId = "2",
+        )
+        assertEquals(listOf("Work"), result)
     }
 
     @Test fun western_zone_keeps_todays_all_day_event_until_local_midnight() {

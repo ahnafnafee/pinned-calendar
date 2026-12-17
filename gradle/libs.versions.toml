@@ -1,4 +1,6 @@
 [versions]
+biweekly = "0.6.8"
+fragment = "1.9.1"
 agp = "9.2.1"
 kotlin = "2.2.10"
 coreKtx = "1.18.0"
@@ -13,12 +15,12 @@ coroutines = "1.11.0"
 materialkolor = "4.1.1"
 junit = "4.13.2"
 robolectric = "4.16.1"
-billing = "9.1.0"
-fragment = "1.9.1"
 playReview = "2.0.2"
 playUpdate = "2.1.0"
 
 [libraries]
+biweekly = { module = "net.sf.biweekly:biweekly", version.ref = "biweekly" }
+androidx-fragment = { module = "androidx.fragment:fragment", version.ref = "fragment" }
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
 androidx-lifecycle-runtime-ktx = { module = "androidx.lifecycle:lifecycle-runtime-ktx", version.ref = "lifecycle" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
@@ -38,10 +40,8 @@ materialkolor = { module = "com.materialkolor:material-kolor", version.ref = "ma
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
 junit = { module = "junit:junit", version.ref = "junit" }
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
-androidx-fragment = { module = "androidx.fragment:fragment", version.ref = "fragment" }
 play-review-ktx = { module = "com.google.android.play:review-ktx", version.ref = "playReview" }
 play-update = { module = "com.google.android.play:app-update", version.ref = "playUpdate" }
-billing-ktx = { module = "com.android.billingclient:billing-ktx", version.ref = "billing" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

@@ -31,6 +31,20 @@ class SettingsRepositoryTest {
         assertEquals(false, repo.isPinEnabled())
     }
 
+    @Test fun single_calendar_selection_and_show_all_persist() = runTest {
+        val repo = newRepo()
+        repo.setCalendarExcluded("2", true)
+        repo.showOnlyCalendar("2")
+        assertEquals("2", repo.snapshot().onlyCalendarId)
+
+        repo.showOnlyCalendar("3")
+        assertEquals("3", repo.snapshot().onlyCalendarId)
+
+        repo.showAllCalendars()
+        assertEquals(null, repo.snapshot().onlyCalendarId)
+        assertTrue(repo.snapshot().excludedCalendarIds.isEmpty())
+    }
+
     @Test fun todo_reminders_default_on_and_persist_disabled_state() = runTest {
         val repo = newRepo()
         assertTrue(repo.snapshot().todoReminders)

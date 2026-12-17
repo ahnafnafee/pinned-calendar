@@ -21,6 +21,7 @@ class CalendarEventsDataSource(
         startMillis: Long,
         endMillis: Long,
         excludedCalendarIds: Set<String> = emptySet(),
+        onlyCalendarId: String? = null,
     ): List<AgendaItem> {
         // Timed instances use real instants. All-day instances encode their local calendar
         // dates at UTC midnight. Query both ranges, then compare each row in local time.
@@ -52,7 +53,9 @@ class CalendarEventsDataSource(
             val calIdx = c.getColumnIndexOrThrow(CalendarContract.Instances.CALENDAR_ID)
             while (c.moveToNext()) {
                 val calId = c.getLong(calIdx).toString()
-                if (calId in excludedCalendarIds) continue
+                if (onlyCalendarId != null) {
+                    if (calId != onlyCalendarId) continue
+                } else if (calId in excludedCalendarIds) continue
                 val id = c.getLong(idIdx)
                 val untitled = context.getString(R.string.calendar_event_untitled)
                 val title = c.getString(titleIdx)?.ifBlank { untitled } ?: untitled

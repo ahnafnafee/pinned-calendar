@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
+import dev.ahnafnafee.pinnedcalendar.data.calendar.CalendarFile
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -67,6 +68,34 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         p[EXCLUDED] = cur
     }
 
+    suspend fun showOnlyCalendar(id: String) = update { it[ONLY_CALENDAR] = id }
+
+    suspend fun showAllCalendars() = update {
+        it.remove(ONLY_CALENDAR)
+        it.remove(EXCLUDED)
+    }
+
+    suspend fun setCalendarFile(file: CalendarFile?) = update {
+        if (file == null) {
+            it.remove(CALENDAR_FILE_FOLDER)
+            it.remove(CALENDAR_FILE_NAME)
+            it.remove(CALENDAR_FILE_CACHE)
+            if (it[ONLY_CALENDAR] == CalendarFile.SOURCE_ID) it.remove(ONLY_CALENDAR)
+            it[EXCLUDED] = (it[EXCLUDED] ?: emptySet()) - CalendarFile.SOURCE_ID
+        } else {
+            it[CALENDAR_FILE_FOLDER] = file.folder
+            it[CALENDAR_FILE_NAME] = file.name
+            it[CALENDAR_FILE_CACHE] = file.cacheId
+        }
+    }
+
+    private fun Preferences.calendarFile(): CalendarFile? {
+        val folder = this[CALENDAR_FILE_FOLDER] ?: return null
+        val name = this[CALENDAR_FILE_NAME] ?: return null
+        val cacheId = this[CALENDAR_FILE_CACHE] ?: return null
+        return CalendarFile(folder, name, cacheId)
+    }
+
     fun displaySettings(s: AppSettings) =
         DisplaySettings(s.maxItems, s.hideCompletedTasks, s.groupByDay, s.windowMode)
 
@@ -78,6 +107,8 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         doubleSwipeDismiss = this[DOUBLE_SWIPE] ?: false,
         windowMode = this[WINDOW].toEnum(WindowMode.THIS_WEEK) { WindowMode.valueOf(it) },
         excludedCalendarIds = this[EXCLUDED] ?: emptySet(),
+        onlyCalendarId = this[ONLY_CALENDAR],
+        calendarFile = calendarFile(),
         groupByDay = this[GROUP] ?: true,
         hideCompletedTasks = this[HIDE_DONE] ?: true,
         maxItems = this[MAX] ?: 6,
@@ -109,6 +140,10 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         val LAST_DISMISS = longPreferencesKey("last_dismiss_at")
         val WINDOW = stringPreferencesKey("window_mode")
         val EXCLUDED = stringSetPreferencesKey("excluded_cal_ids")
+        val ONLY_CALENDAR = stringPreferencesKey("only_calendar_id")
+        val CALENDAR_FILE_FOLDER = stringPreferencesKey("calendar_file_folder")
+        val CALENDAR_FILE_NAME = stringPreferencesKey("calendar_file_name")
+        val CALENDAR_FILE_CACHE = stringPreferencesKey("calendar_file_cache")
         val GROUP = booleanPreferencesKey("group_by_day")
         val HIDE_DONE = booleanPreferencesKey("hide_completed")
         val MAX = intPreferencesKey("max_items")

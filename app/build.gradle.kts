@@ -79,13 +79,11 @@ dependencies {
     implementation(libs.androidx.graphics.shapes)
     implementation(libs.wavy.slider)
     implementation(libs.kotlinx.coroutines.android)
-    // Billing logs its own usage to Google through datatransport, which also adds INTERNET.
-    // The app promises no network access and no tracking, so the transport is left out;
-    // billing wraps every telemetry call in a catch-all and works without it.
-    implementation(libs.billing.ktx) {
-        exclude(group = "com.google.android.datatransport")
+    implementation(libs.biweekly) {
+        // Calendar files use the text reader; the JSON reader is unused.
+        exclude(group = "com.fasterxml.jackson.core")
     }
-    // Billing brings an old Fragment through Play services; ActivityResult needs 1.3.0 or later.
+    // Play libraries bring an older Fragment; ActivityResult needs 1.3.0 or later.
     implementation(libs.androidx.fragment)
     implementation(libs.play.review.ktx)
     implementation(libs.play.update)
