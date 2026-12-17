@@ -142,6 +142,7 @@
     <string name="layout_outer_padding_subtitle">Ajouter de l’espace vertical au-dessus et au-dessous du contenu</string>
     <string name="preview_collapsed">Réduite</string>
     <string name="preview_expanded">Déployée</string>
+    <string name="agenda_empty_today">Rien de prévu aujourd’hui</string>
     <string name="agenda_empty">Rien de prévu cette semaine</string>
     <string name="agenda_week_header">Cette semaine · %1$d</string>
     <plurals name="agenda_more_this_week"><item quantity="one">+%1$d autre cette semaine</item><item quantity="many">+%1$d autres cette semaine</item><item quantity="other">+%1$d autres cette semaine</item></plurals>

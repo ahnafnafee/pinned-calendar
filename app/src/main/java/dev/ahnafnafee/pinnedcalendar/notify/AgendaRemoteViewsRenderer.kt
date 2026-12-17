@@ -10,6 +10,7 @@ import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import dev.ahnafnafee.pinnedcalendar.R
+import dev.ahnafnafee.pinnedcalendar.data.WindowMode
 import dev.ahnafnafee.pinnedcalendar.domain.model.NotificationContent
 import dev.ahnafnafee.pinnedcalendar.domain.model.NotificationRow
 import kotlin.math.ceil
@@ -51,7 +52,7 @@ class AgendaRemoteViewsRenderer(private val context: Context) {
     ): RemoteViews {
         val rv = RemoteViews(context.packageName, R.layout.notif_collapsed)
         if (content.isEmpty) {
-            rv.setTextViewText(R.id.collapsed_line, context.getString(R.string.agenda_empty))
+            rv.setTextViewText(R.id.collapsed_line, emptyMessage(content))
             rv.setViewVisibility(R.id.collapsed_dot, View.INVISIBLE)
             rv.setTextViewText(R.id.collapsed_more, "")
         } else {
@@ -86,7 +87,7 @@ class AgendaRemoteViewsRenderer(private val context: Context) {
             val row = RemoteViews(context.packageName, R.layout.notif_row)
             row.setViewVisibility(R.id.row_bar, View.GONE)
             row.setViewVisibility(R.id.row_time, View.GONE)
-            row.setTextViewText(R.id.row_title, context.getString(R.string.agenda_empty))
+            row.setTextViewText(R.id.row_title, emptyMessage(content))
             row.setFloat(R.id.row_title, "setTextSize", rowTextSizeSp.coerceIn(11, 18).toFloat())
             rv.addView(R.id.collapsed_container, row)
             rv.setTextViewText(R.id.collapsed_more, "")
@@ -143,7 +144,13 @@ class AgendaRemoteViewsRenderer(private val context: Context) {
 
         rv.setTextViewText(
             R.id.expanded_title,
-            context.getString(R.string.agenda_week_header, content.headerCount),
+            if (content.windowMode == WindowMode.TODAY) {
+                context.getString(
+                    R.string.agenda_relative_day_header,
+                    context.getString(R.string.agenda_today),
+                    context.getString(R.string.number_integer, content.headerCount),
+                )
+            } else context.getString(R.string.agenda_week_header, content.headerCount),
         )
         // System UI can clip a custom expanded view. Budget space for day headings and the
         // overflow link before adding rows so the link stays available when the agenda is long.
@@ -191,7 +198,8 @@ class AgendaRemoteViewsRenderer(private val context: Context) {
             rv.setViewVisibility(R.id.expanded_more, View.VISIBLE)
             rv.setTextViewText(
                 R.id.expanded_more,
-                context.resources.getQuantityString(
+                if (content.windowMode == WindowMode.TODAY) "+${context.getString(R.string.number_integer, moreCount)}"
+                else context.resources.getQuantityString(
                     R.plurals.agenda_more_this_week,
                     moreCount,
                     moreCount,
@@ -203,6 +211,10 @@ class AgendaRemoteViewsRenderer(private val context: Context) {
         }
         return rv
     }
+
+    private fun emptyMessage(content: NotificationContent): String = context.getString(
+        if (content.windowMode == WindowMode.TODAY) R.string.agenda_empty_today else R.string.agenda_empty,
+    )
 
     private fun agendaRow(
         row: NotificationRow,

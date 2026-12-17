@@ -33,7 +33,7 @@ class DayBucketer(
     fun bucket(items: List<AgendaItem>, groupByDay: Boolean = true): List<DaySection> {
         val today = LocalDate.now(clock.withZone(zone))
         val sections = items.filter { it.start != null }
-            .groupBy { it.start!!.atZone(zone).toLocalDate() }
+            .groupBy { it.displayDate ?: it.start!!.atZone(zone).toLocalDate() }
             .toSortedMap()
             .map { (date, dayItems) ->
                 DaySection(
@@ -52,7 +52,7 @@ class DayBucketer(
     }
 
     fun collapsedLine(item: AgendaItem): String {
-        val date = requireNotNull(item.start).atZone(zone).toLocalDate()
+        val date = item.displayDate ?: requireNotNull(item.start).atZone(zone).toLocalDate()
         val row = toRow(item)
         val summary = listOf(row.time, row.title).filter { it.isNotBlank() }.joinToString(" ")
         return withDate(summary, date, LocalDate.now(clock.withZone(zone)))

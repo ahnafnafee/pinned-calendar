@@ -66,7 +66,7 @@ No sign-in, no cloud, no internet permission. Your schedule never leaves the pho
 
 ### An agenda that stays pinned
 
-An ongoing notification keeps this week's events and to-dos at the top of the shade. It heals itself: swipe it away by accident and it posts again, and it comes back after reboots and app updates. Set its priority to Top, Normal or Silent. Top keeps it above your everyday notifications without popping up or making a sound, and an optional swipe-twice gesture dismisses it for good. At local midnight the pin refreshes on its own, so Today and Tomorrow are right when you wake up, even after Doze has held back background work all night.
+An ongoing notification keeps this week's events and to-dos at the top of the shade. It heals itself: swipe it away by accident and it posts again, and it comes back after reboots and app updates. Set its priority to Top, Normal or Silent. Top keeps it above your everyday notifications without popping up or making a sound, and an optional swipe-twice gesture dismisses it for good. To pin one day at a time, choose **Today** under **Settings → Time window**. At local midnight the pin refreshes on its own, so Today and Tomorrow are right when you wake up, even after Doze has held back background work all night.
 
 ### To-dos that remind and repeat
 

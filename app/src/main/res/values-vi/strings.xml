@@ -142,6 +142,7 @@
     <string name="layout_outer_padding_subtitle">Thêm khoảng trống dọc bên trên và bên dưới nội dung thông báo</string>
     <string name="preview_collapsed">Thu gọn</string>
     <string name="preview_expanded">Mở rộng</string>
+    <string name="agenda_empty_today">Hôm nay không có lịch</string>
     <string name="agenda_empty">Không có lịch nào trong tuần này</string>
     <string name="agenda_week_header">Tuần này · %1$d</string>
     <plurals name="agenda_more_this_week"><item quantity="other">+%1$d mục khác trong tuần này</item></plurals>

@@ -1,6 +1,7 @@
 package dev.ahnafnafee.pinnedcalendar.data
 
 enum class WindowMode(val days: Long) {
+    TODAY(1),
     THREE_DAYS(3),
     THIS_WEEK(7), // end computed by WindowCalculator, not `days`
     SEVEN_DAYS(7),

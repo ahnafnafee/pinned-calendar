@@ -31,6 +31,20 @@ class AgendaRepositoryTest {
         return TodoRepository(PreferenceDataStoreFactory.create(produceFile = { file }))
     }
 
+    @Test fun today_includes_earlier_and_overdue_tasks_but_excludes_tomorrow() = runTest {
+        val ctx = RuntimeEnvironment.getApplication()
+        val todos = freshTodoRepo()
+        todos.add("Overdue", Instant.parse("2026-06-01T12:00:00Z").toEpochMilli())
+        todos.add("This morning", Instant.parse("2026-06-02T13:00:00Z").toEpochMilli())
+        todos.add("Tonight", Instant.parse("2026-06-03T03:59:59Z").toEpochMilli())
+        todos.add("Tomorrow at midnight", Instant.parse("2026-06-03T04:00:00Z").toEpochMilli())
+
+        val items = AgendaRepository(ctx, clock, zone, todos).agenda(WindowMode.TODAY, emptySet())
+
+        assertEquals(listOf("Overdue", "This morning", "Tonight"), items.map { it.title })
+        assertEquals(setOf(LocalDate.of(2026, 6, 2)), items.map { it.start!!.atZone(zone).toLocalDate() }.toSet())
+    }
+
     @Test fun includes_dated_todo_in_window_as_task() = runTest {
         val ctx = RuntimeEnvironment.getApplication()
         val todos = freshTodoRepo()

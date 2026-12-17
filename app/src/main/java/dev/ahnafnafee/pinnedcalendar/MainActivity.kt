@@ -600,6 +600,7 @@ private fun NotificationPriority.localizedLabel(): String = stringResource(
 @Composable
 private fun WindowMode.localizedLabel(): String = stringResource(
     when (this) {
+        WindowMode.TODAY -> R.string.agenda_today
         WindowMode.THREE_DAYS -> R.string.window_three_days
         WindowMode.THIS_WEEK -> R.string.window_this_week
         WindowMode.SEVEN_DAYS -> R.string.window_seven_days
@@ -1481,7 +1482,7 @@ private fun WeekOverviewCard(items: List<AgendaItem>) {
     val today = LocalDate.now()
     val locale = currentLocale()
     val days = (0L..6L).map { today.plusDays(it) }
-    val countByDate = items.mapNotNull { it.start?.atZone(zone)?.toLocalDate() }
+    val countByDate = items.mapNotNull { it.displayDate ?: it.start?.atZone(zone)?.toLocalDate() }
         .groupingBy { it }.eachCount()
     val counts = days.map { countByDate[it] ?: 0 }
     val maxCount = (counts.maxOrNull() ?: 0).coerceAtLeast(1)
@@ -1789,11 +1790,17 @@ private fun NotificationPreview(s: AppSettings) {
         s.groupByDay,
         s.hideCompletedTasks,
         s.maxItems,
+        s.windowMode,
         locale,
         dayLabels,
         sampleLabels,
     ) {
-        val clock = Clock.systemDefaultZone()
+        val clock = Clock.fixed(Instant.now(), ZoneId.systemDefault())
+        val sampleItems = SampleAgenda.items(clock, labels = sampleLabels)
+        val previewItems = if (s.windowMode == WindowMode.TODAY) {
+            val today = LocalDate.now(clock)
+            sampleItems.filter { it.start?.atZone(clock.zone)?.toLocalDate() == today }
+        } else sampleItems
         NotificationContentBuilder(
             DayBucketer(
                 clock,
@@ -1804,8 +1811,8 @@ private fun NotificationPreview(s: AppSettings) {
                 dayHeaderPattern = LocalePatterns.dayHeader(locale),
             ),
         ).build(
-            SampleAgenda.items(clock, labels = sampleLabels),
-            DisplaySettings(s.maxItems, s.hideCompletedTasks, s.groupByDay),
+            previewItems,
+            DisplaySettings(s.maxItems, s.hideCompletedTasks, s.groupByDay, s.windowMode),
         )
     }
 

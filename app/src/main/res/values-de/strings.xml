@@ -142,6 +142,7 @@
     <string name="layout_outer_padding_subtitle">Vertikalen Abstand über und unter dem Inhalt hinzufügen</string>
     <string name="preview_collapsed">Eingeklappt</string>
     <string name="preview_expanded">Ausgeklappt</string>
+    <string name="agenda_empty_today">Für heute ist nichts geplant</string>
     <string name="agenda_empty">Diese Woche ist nichts geplant</string>
     <string name="agenda_week_header">Diese Woche · %1$d</string>
     <plurals name="agenda_more_this_week"><item quantity="one">+%1$d weiterer diese Woche</item><item quantity="other">+%1$d weitere diese Woche</item></plurals>

@@ -11,7 +11,6 @@ import dev.ahnafnafee.pinnedcalendar.domain.model.AgendaItem
 import dev.ahnafnafee.pinnedcalendar.domain.model.ItemKind
 import java.time.Clock
 import java.time.Instant
-import java.time.LocalDate
 import java.time.ZoneId
 
 /**
@@ -29,16 +28,19 @@ class AgendaRepository(
 
     suspend fun agenda(mode: WindowMode, excludedCalendarIds: Set<String>): List<AgendaItem> {
         val (start, end) = windows.window(mode)
+        val today = Instant.ofEpochMilli(start).atZone(zone).toLocalDate()
         val items = mutableListOf<AgendaItem>()
 
         if (hasCalendarPermission()) {
-            items += events.eventsInWindow(start, end, excludedCalendarIds)
+            val calendarItems = events.eventsInWindow(start, end, excludedCalendarIds)
+            items += if (mode == WindowMode.TODAY) {
+                calendarItems.map { it.copy(displayDate = today) }
+            } else calendarItems
         }
 
         // Local to-dos within the window. Undated ones are excluded; a still-open task whose due
         // date has already passed carries forward to today (keeping its time of day) instead of
         // dropping out, so manual tasks persist until completed or deleted. Completed past tasks fall off.
-        val today = LocalDate.now(clock.withZone(zone))
         val todayStart = today.atStartOfDay(zone).toInstant().toEpochMilli()
         todoRepo.snapshot().forEach { t ->
             val due = t.dueMillis ?: return@forEach

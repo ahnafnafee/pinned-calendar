@@ -13,7 +13,7 @@ class NotificationContentBuilder(private val bucketer: DayBucketer) {
             .filter { !(settings.hideCompletedTasks && it.completed) }
 
         if (filtered.isEmpty()) {
-            return NotificationContent(0, "", null, emptyList(), 0, isEmpty = true)
+            return NotificationContent(0, "", null, emptyList(), 0, isEmpty = true, windowMode = settings.windowMode)
         }
 
         val next = filtered.minBy { requireNotNull(it.start) }
@@ -29,6 +29,7 @@ class NotificationContentBuilder(private val bucketer: DayBucketer) {
             sections = capped,
             moreCount = (filtered.size - shown).coerceAtLeast(0),
             isEmpty = false,
+            windowMode = settings.windowMode,
         )
     }
 

@@ -142,6 +142,7 @@
     <string name="layout_outer_padding_subtitle">在通知内容的上方和下方添加垂直空间</string>
     <string name="preview_collapsed">收起</string>
     <string name="preview_expanded">展开</string>
+    <string name="agenda_empty_today">今天没有安排</string>
     <string name="agenda_empty">本周没有安排</string>
     <string name="agenda_week_header">本周 · %1$d</string>
     <plurals name="agenda_more_this_week"><item quantity="other">+本周还有 %1$d 项</item></plurals>
