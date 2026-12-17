@@ -263,8 +263,6 @@ Have an idea? [Open an issue][issues-link].
 
 Pinned Calendar is free and open source, with no ads or tracking.
 
-The Play Store version has an optional tip jar in **Settings > Support development**, paid through Google Play. Tips unlock nothing: every feature stays free for everyone.
-
 <div align="right">
 
 [![][back-to-top]](#readme-top)

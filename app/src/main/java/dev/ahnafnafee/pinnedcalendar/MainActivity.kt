@@ -51,7 +51,6 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -159,9 +158,6 @@ import dev.ahnafnafee.pinnedcalendar.support.startImmediateUpdateIfAvailable
 import dev.ahnafnafee.pinnedcalendar.localization.AppLanguage
 import dev.ahnafnafee.pinnedcalendar.support.ReviewPrompt
 import dev.ahnafnafee.pinnedcalendar.support.openPlayListing
-import dev.ahnafnafee.pinnedcalendar.support.Tip
-import dev.ahnafnafee.pinnedcalendar.support.TipJar
-import dev.ahnafnafee.pinnedcalendar.support.TipJarState
 import dev.ahnafnafee.pinnedcalendar.support.installedFromPlay
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -172,7 +168,6 @@ private const val PRIVACY_POLICY_URL = "https://pinnedcalendar.ahnafnafee.dev/pr
 class MainActivity : ComponentActivity() {
 
     private val reloadTick = mutableIntStateOf(0)
-    private lateinit var tipJar: TipJar
     private val fromPlay by lazy { installedFromPlay(this) }
     private val updateManager by lazy { AppUpdateManagerFactory.create(this) }
     private var promptedVersion = -1
@@ -215,11 +210,6 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    override fun onDestroy() {
-        tipJar.stop()
-        super.onDestroy()
-    }
-
     override fun onResume() {
         super.onResume()
         if (fromPlay) checkForImmediateUpdate()
@@ -254,7 +244,6 @@ class MainActivity : ComponentActivity() {
         val settings = SettingsRepository(applicationContext.settingsDataStore)
         val todos = TodoRepository(applicationContext.settingsDataStore)
         val activity = this
-        tipJar = TipJar(this, lifecycleScope).also { it.start() }
         val review = ReviewPrompt(applicationContext.settingsDataStore)
         lifecycleScope.launch { review.markSeen() }
         val openUrl: (String) -> Unit = { url ->
@@ -271,7 +260,6 @@ class MainActivity : ComponentActivity() {
                 var ignoringBattery by remember { mutableStateOf(false) }
                 var agendaItems by remember { mutableStateOf<List<AgendaItem>>(emptyList()) }
                 var selectedTab by rememberSaveable { mutableStateOf(0) }
-                val tipState by tipJar.state.collectAsState()
 
                 LaunchedEffect(reloadTick.intValue) {
                     calendars = withContext(Dispatchers.IO) {
@@ -373,9 +361,6 @@ class MainActivity : ComponentActivity() {
                                     runCatching { activity.startActivity(BatteryOptimization.requestIntent(activity)) }
                                 },
                                 onOpenPrivacyPolicy = { openUrl(PRIVACY_POLICY_URL) },
-                                tips = tipState,
-                                showPlayTips = fromPlay,
-                                onTip = tipJar::give,
                                 onRate = { openPlayListing(activity) },
                             )
                         }
@@ -1174,9 +1159,6 @@ private fun SettingsTab(
     onOpenNotificationSettings: () -> Unit,
     onRequestBatteryExemption: () -> Unit,
     onOpenPrivacyPolicy: () -> Unit,
-    tips: TipJarState,
-    showPlayTips: Boolean,
-    onTip: (Tip) -> Unit,
     onRate: () -> Unit,
 ) {
     SettingsCard(stringResource(R.string.settings_notifications)) {
@@ -1377,26 +1359,6 @@ private fun SettingsTab(
     }
 
     SettingsCard(stringResource(R.string.settings_support)) {
-        if (showPlayTips) CardCaption(stringResource(R.string.settings_support_caption))
-        if (tips.thanked) {
-            Text(
-                stringResource(R.string.support_thanks),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp),
-            )
-        }
-        if (tips.tips.isNotEmpty()) {
-            ChipRow {
-                tips.tips.forEach { tip ->
-                    FilledTonalButton(onClick = { onTip(tip) }) {
-                        Text(stringResource(R.string.support_tip_button, tip.price))
-                    }
-                }
-            }
-        } else if (showPlayTips && !tips.loading) {
-            CardCaption(stringResource(R.string.support_tips_unavailable))
-        }
         ListItem(
             colors = transparentListItem(),
             modifier = Modifier.clickable(onClick = onRate).then(ListInset),

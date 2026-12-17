@@ -176,10 +176,6 @@
     <string name="sample_passport">Renouveler le passeport</string>
     <string name="sample_sprint_planning">Planification du sprint</string>
     <string name="settings_support">Soutenir le développement</string>
-    <string name="settings_support_caption">Pinned Calendar est gratuit, sans publicité ni pistage. S’il vous est utile, vous pouvez soutenir son développement.</string>
-    <string name="support_tip_button">Pourboire de %1$s</string>
-    <string name="support_thanks">Merci pour votre soutien !</string>
-    <string name="support_tips_unavailable">Les pourboires ne sont pas disponibles pour le moment.</string>
     <string name="support_rate_title">Noter sur Google Play</string>
     <string name="support_rate_subtitle">Une note rapide aide d’autres personnes à trouver l’app</string>
     <string name="settings_language">Langue</string>

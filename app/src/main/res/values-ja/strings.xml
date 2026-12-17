@@ -176,10 +176,6 @@
     <string name="sample_passport">パスポートを更新</string>
     <string name="sample_sprint_planning">スプリント計画</string>
     <string name="settings_support">開発を応援する</string>
-    <string name="settings_support_caption">Pinned Calendar は無料で、広告もトラッキングもありません。役に立ったら、開発を応援していただけるとうれしいです。</string>
-    <string name="support_tip_button">%1$s のチップ</string>
-    <string name="support_thanks">ご支援ありがとうございます！</string>
-    <string name="support_tips_unavailable">現在チップはご利用いただけません。</string>
     <string name="support_rate_title">Google Play で評価する</string>
     <string name="support_rate_subtitle">評価をいただくと、ほかの人がアプリを見つけやすくなります</string>
     <string name="settings_language">言語</string>
