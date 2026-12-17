@@ -142,6 +142,7 @@
     <string name="layout_outer_padding_subtitle">Añade espacio vertical por encima y debajo del contenido</string>
     <string name="preview_collapsed">Contraída</string>
     <string name="preview_expanded">Expandida</string>
+    <string name="agenda_empty_today">No hay nada programado para hoy</string>
     <string name="agenda_empty">Nada programado esta semana</string>
     <string name="agenda_week_header">Esta semana · %1$d</string>
     <plurals name="agenda_more_this_week"><item quantity="one">+%1$d más esta semana</item><item quantity="many">+%1$d más esta semana</item><item quantity="other">+%1$d más esta semana</item></plurals>

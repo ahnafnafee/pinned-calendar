@@ -12,6 +12,7 @@ import androidx.core.content.getSystemService
 import dev.ahnafnafee.pinnedcalendar.R
 import dev.ahnafnafee.pinnedcalendar.data.NotificationPriority
 import dev.ahnafnafee.pinnedcalendar.data.DisplaySettings
+import dev.ahnafnafee.pinnedcalendar.data.WindowMode
 import dev.ahnafnafee.pinnedcalendar.domain.DayBucketer
 import dev.ahnafnafee.pinnedcalendar.domain.NotificationContentBuilder
 import dev.ahnafnafee.pinnedcalendar.domain.model.AgendaItem
@@ -83,6 +84,22 @@ class AgendaNotificationBuilderTest {
         moreCount = 0,
         isEmpty = false,
     )
+
+    @Test fun today_window_uses_today_copy_in_the_pin() {
+        val today = sampleContent().copy(windowMode = WindowMode.TODAY)
+        val builder = AgendaNotificationBuilder(ctx)
+        val expanded = builder.build(today, NotificationPriority.NORMAL)
+            .bigContentView.apply(ctx, FrameLayout(ctx))
+        assertEquals("Today · 2", expanded.findViewById<TextView>(R.id.expanded_title).text.toString())
+
+        val empty = NotificationContent(0, "", null, emptyList(), 0, true, WindowMode.TODAY)
+        val compact = builder.build(empty, NotificationPriority.NORMAL)
+            .contentView.apply(ctx, FrameLayout(ctx))
+        assertEquals(
+            "Nothing scheduled today",
+            compact.findViewById<TextView>(R.id.collapsed_line).text.toString(),
+        )
+    }
 
     @Test fun builds_an_ongoing_notification_on_the_priority_channel() {
         ChannelManager.ensureChannel(ctx, NotificationPriority.TOP)

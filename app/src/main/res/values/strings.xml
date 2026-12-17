@@ -201,6 +201,7 @@
     <string name="preview_expanded">Expanded</string>
 
     <!-- Agenda notification content -->
+    <string name="agenda_empty_today">Nothing scheduled today</string>
     <string name="agenda_empty">Nothing scheduled this week</string>
     <string name="agenda_week_header">This week · %1$d</string>
     <plurals name="agenda_more_this_week">

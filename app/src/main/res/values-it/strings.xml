@@ -142,6 +142,7 @@
     <string name="layout_outer_padding_subtitle">Aggiungi spazio verticale sopra e sotto il contenuto</string>
     <string name="preview_collapsed">Compressa</string>
     <string name="preview_expanded">Espansa</string>
+    <string name="agenda_empty_today">Niente in programma oggi</string>
     <string name="agenda_empty">Niente in programma questa settimana</string>
     <string name="agenda_week_header">Questa settimana · %1$d</string>
     <plurals name="agenda_more_this_week"><item quantity="one">+%1$d altro questa settimana</item><item quantity="many">+%1$d altri questa settimana</item><item quantity="other">+%1$d altri questa settimana</item></plurals>

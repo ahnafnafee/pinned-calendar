@@ -142,6 +142,7 @@
     <string name="layout_outer_padding_subtitle">通知内容の上下に余白を追加します</string>
     <string name="preview_collapsed">折りたたみ</string>
     <string name="preview_expanded">展開</string>
+    <string name="agenda_empty_today">今日の予定はありません</string>
     <string name="agenda_empty">今週の予定はありません</string>
     <string name="agenda_week_header">今週 · %1$d</string>
     <plurals name="agenda_more_this_week"><item quantity="other">今週は他に %1$d 件</item></plurals>

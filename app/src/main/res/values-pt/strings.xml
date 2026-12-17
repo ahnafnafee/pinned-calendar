@@ -142,6 +142,7 @@
     <string name="layout_outer_padding_subtitle">Adicionar espaço vertical acima e abaixo do conteúdo da notificação</string>
     <string name="preview_collapsed">Recolhida</string>
     <string name="preview_expanded">Expandida</string>
+    <string name="agenda_empty_today">Nada agendado para hoje</string>
     <string name="agenda_empty">Nada agendado para esta semana</string>
     <string name="agenda_week_header">Esta semana · %1$d</string>
     <plurals name="agenda_more_this_week"><item quantity="one">+%1$d outro esta semana</item><item quantity="many">+%1$d outros esta semana</item><item quantity="other">+%1$d outros esta semana</item></plurals>

@@ -68,7 +68,7 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
     }
 
     fun displaySettings(s: AppSettings) =
-        DisplaySettings(maxItems = s.maxItems, hideCompletedTasks = s.hideCompletedTasks, groupByDay = s.groupByDay)
+        DisplaySettings(s.maxItems, s.hideCompletedTasks, s.groupByDay, s.windowMode)
 
     private suspend fun update(block: (MutablePreferences) -> Unit) = dataStore.edit(block)
 

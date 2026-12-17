@@ -1,5 +1,7 @@
 package dev.ahnafnafee.pinnedcalendar.domain.model
 
+import dev.ahnafnafee.pinnedcalendar.data.WindowMode
+
 data class NotificationRow(
     val time: String,           // "9:00", "All day", or ""
     val title: String,
@@ -22,4 +24,5 @@ data class NotificationContent(
     val sections: List<DaySection>,
     val moreCount: Int,         // items beyond the cap
     val isEmpty: Boolean,
+    val windowMode: WindowMode = WindowMode.THIS_WEEK,
 )

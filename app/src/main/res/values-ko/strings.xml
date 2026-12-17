@@ -142,6 +142,7 @@
     <string name="layout_outer_padding_subtitle">알림 내용 위아래에 세로 여백 추가</string>
     <string name="preview_collapsed">접힘</string>
     <string name="preview_expanded">펼침</string>
+    <string name="agenda_empty_today">오늘 예정된 일정이 없습니다</string>
     <string name="agenda_empty">이번 주에 예정된 항목이 없습니다</string>
     <string name="agenda_week_header">이번 주 · %1$d</string>
     <plurals name="agenda_more_this_week"><item quantity="other">+이번 주에 %1$d개 더 있음</item></plurals>

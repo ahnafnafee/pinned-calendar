@@ -142,6 +142,7 @@
     <string name="layout_outer_padding_subtitle">सूचना सामग्री के ऊपर और नीचे जगह जोड़ें</string>
     <string name="preview_collapsed">संक्षिप्त</string>
     <string name="preview_expanded">फैला हुआ</string>
+    <string name="agenda_empty_today">आज के लिए कुछ भी तय नहीं है</string>
     <string name="agenda_empty">इस सप्ताह कुछ तय नहीं है</string>
     <string name="agenda_week_header">यह सप्ताह · %1$d</string>
     <plurals name="agenda_more_this_week"><item quantity="one">+इस सप्ताह %1$d और</item><item quantity="other">+इस सप्ताह %1$d और</item></plurals>
