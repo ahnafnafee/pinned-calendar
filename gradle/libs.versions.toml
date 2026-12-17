@@ -1,4 +1,5 @@
 [versions]
+biweekly = "0.6.8"
 agp = "9.2.1"
 kotlin = "2.2.10"
 coreKtx = "1.18.0"
@@ -19,6 +20,7 @@ playReview = "2.0.2"
 playUpdate = "2.1.0"
 
 [libraries]
+biweekly = { module = "net.sf.biweekly:biweekly", version.ref = "biweekly" }
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
 androidx-lifecycle-runtime-ktx = { module = "androidx.lifecycle:lifecycle-runtime-ktx", version.ref = "lifecycle" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }

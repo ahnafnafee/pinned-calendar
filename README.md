@@ -64,7 +64,9 @@ No sign-in, no cloud, no internet permission. Your schedule never leaves the pho
 
 To pin a single calendar, open **Settings → Calendars → Show only one calendar** and pick the calendar by name and account. **Show all calendars** restores the full list.
 
-Proton Calendar users with a paid plan can [create a read-only sharing link](https://proton.me/support/share-calendar-via-link) and [subscribe to it in Google Calendar on the web](https://support.google.com/calendar/answer/37100?co=GENIE.Platform%3DDesktop). [Enable sync for that calendar on Android](https://support.google.com/calendar/answer/6261951?co=GENIE.Platform%3DAndroid), then choose it in Pinned Calendar. Anyone with the Proton link can see the details you choose to share.
+To use an **.ics calendar file** from any calendar app, save it in a folder on your phone. In Pinned Calendar, open **Settings → Calendars → Calendar file → Choose folder**. To update your events, replace the file with a new one that has the same name. If another app updates your file, Pinned Calendar picks up the new events on its next refresh.
+
+Proton Calendar users on the free plan can [export their calendar](https://proton.me/support/protoncalendar-calendars) and use **Calendar file**. Proton Calendar users with a paid plan can [create a read-only sharing link](https://proton.me/support/share-calendar-via-link) and [subscribe to it in Google Calendar on the web](https://support.google.com/calendar/answer/37100?co=GENIE.Platform%3DDesktop). [Enable sync for that calendar on Android](https://support.google.com/calendar/answer/6261951?co=GENIE.Platform%3DAndroid), then choose it in Pinned Calendar. Anyone with the Proton link can see the details you choose to share.
 
 ## Features
 

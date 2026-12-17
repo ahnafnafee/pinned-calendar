@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.pm.PackageManager
 import androidx.core.content.ContextCompat
 import dev.ahnafnafee.pinnedcalendar.data.calendar.CalendarEventsDataSource
+import dev.ahnafnafee.pinnedcalendar.data.calendar.CalendarFile
+import dev.ahnafnafee.pinnedcalendar.data.calendar.CalendarFileRepository
 import dev.ahnafnafee.pinnedcalendar.data.todo.TodoRepository
 import dev.ahnafnafee.pinnedcalendar.domain.WindowCalculator
 import dev.ahnafnafee.pinnedcalendar.domain.model.AgendaItem
@@ -30,17 +32,24 @@ class AgendaRepository(
         mode: WindowMode,
         excludedCalendarIds: Set<String>,
         onlyCalendarId: String? = null,
+        calendarFile: CalendarFile? = null,
     ): List<AgendaItem> {
         val (start, end) = windows.window(mode)
         val today = Instant.ofEpochMilli(start).atZone(zone).toLocalDate()
         val items = mutableListOf<AgendaItem>()
 
-        if (hasCalendarPermission()) {
-            val calendarItems = events.eventsInWindow(start, end, excludedCalendarIds, onlyCalendarId)
-            items += if (mode == WindowMode.TODAY) {
-                calendarItems.map { it.copy(displayDate = today) }
-            } else calendarItems
-        }
+        val calendarItems = if (hasCalendarPermission() && onlyCalendarId != CalendarFile.SOURCE_ID) {
+            events.eventsInWindow(start, end, excludedCalendarIds, onlyCalendarId)
+        } else emptyList()
+
+        val fileEnabled = onlyCalendarId == CalendarFile.SOURCE_ID ||
+            (onlyCalendarId == null && CalendarFile.SOURCE_ID !in excludedCalendarIds)
+        val fileItems = if (calendarFile != null && fileEnabled) {
+            CalendarFileRepository(context, zone).events(calendarFile, Instant.ofEpochMilli(start), Instant.ofEpochMilli(end))
+        } else emptyList()
+
+        val allEvents = calendarItems + fileItems
+        items += if (mode == WindowMode.TODAY) allEvents.map { it.copy(displayDate = today) } else allEvents
 
         // Local to-dos within the window. Undated ones are excluded; a still-open task whose due
         // date has already passed carries forward to today (keeping its time of day) instead of

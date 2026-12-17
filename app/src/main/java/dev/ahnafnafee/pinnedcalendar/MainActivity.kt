@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.database.ContentObserver
+import android.net.Uri
 import android.icu.text.ListFormatter
 import android.os.Build
 import android.os.Bundle
@@ -14,6 +15,7 @@ import android.provider.CalendarContract
 import android.widget.FrameLayout
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.PluralsRes
@@ -108,6 +110,8 @@ import dev.ahnafnafee.pinnedcalendar.data.NotificationPriority
 import dev.ahnafnafee.pinnedcalendar.data.SettingsRepository
 import dev.ahnafnafee.pinnedcalendar.data.ThemeMode
 import dev.ahnafnafee.pinnedcalendar.data.WindowMode
+import dev.ahnafnafee.pinnedcalendar.data.calendar.CalendarFile
+import dev.ahnafnafee.pinnedcalendar.data.calendar.CalendarFileRepository
 import dev.ahnafnafee.pinnedcalendar.data.calendar.CalendarInfo
 import dev.ahnafnafee.pinnedcalendar.data.calendar.CalendarsRepository
 import dev.ahnafnafee.pinnedcalendar.data.settingsDataStore
@@ -278,9 +282,12 @@ class MainActivity : ComponentActivity() {
                     ignoringBattery = BatteryOptimization.isIgnoring(activity)
                 }
 
-                LaunchedEffect(reloadTick.intValue, s.windowMode, s.excludedCalendarIds, s.onlyCalendarId, todoList) {
+                LaunchedEffect(
+                    reloadTick.intValue, s.windowMode, s.excludedCalendarIds,
+                    s.onlyCalendarId, s.calendarFile, todoList,
+                ) {
                     agendaItems = withContext(Dispatchers.IO) {
-                        AgendaRepository(activity).agenda(s.windowMode, s.excludedCalendarIds, s.onlyCalendarId)
+                        AgendaRepository(activity).agenda(s.windowMode, s.excludedCalendarIds, s.onlyCalendarId, s.calendarFile)
                     }
                 }
 
@@ -1461,9 +1468,12 @@ private fun LanguageRow() {
 @Composable
 private fun CalendarSettings(
     settings: AppSettings,
-    calendars: List<CalendarInfo>,
+    deviceCalendars: List<CalendarInfo>,
     edit: (suspend SettingsRepository.() -> Unit) -> Unit,
 ) {
+    val calendars = deviceCalendars + listOfNotNull(settings.calendarFile?.let {
+        CalendarInfo(CalendarFile.SOURCE_ID, it.name, null, stringResource(R.string.calendar_file_title))
+    })
     var choosingCalendar by rememberSaveable { mutableStateOf(false) }
     var showingProtonHelp by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
@@ -1505,6 +1515,7 @@ private fun CalendarSettings(
                 })
             }
         }
+        CalendarFileControls(settings.calendarFile, edit)
         Row(Modifier.padding(start = 8.dp)) {
             TextButton(onClick = { showingProtonHelp = true }) {
                 Text(stringResource(R.string.settings_calendar_proton))
@@ -1546,7 +1557,12 @@ private fun CalendarSettings(
         AlertDialog(
             onDismissRequest = { showingProtonHelp = false },
             title = { Text(stringResource(R.string.settings_calendar_proton)) },
-            text = { Text(stringResource(R.string.settings_calendar_proton_help)) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(stringResource(R.string.calendar_file_proton_free))
+                    Text(stringResource(R.string.settings_calendar_proton_help))
+                }
+            },
             confirmButton = {
                 TextButton(onClick = {
                     uriHandler.openUri("https://proton.me/support/share-calendar-via-link")
@@ -1554,6 +1570,131 @@ private fun CalendarSettings(
             },
             dismissButton = {
                 TextButton(onClick = { showingProtonHelp = false }) { Text(stringResource(R.string.action_cancel)) }
+            },
+        )
+    }
+}
+
+@Composable
+private fun CalendarFileControls(
+    selected: CalendarFile?,
+    edit: (suspend SettingsRepository.() -> Unit) -> Unit,
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val files = remember(context) { CalendarFileRepository(context) }
+    var showHelp by rememberSaveable { mutableStateOf(false) }
+    var folder by rememberSaveable { mutableStateOf<String?>(null) }
+    var fileNames by rememberSaveable { mutableStateOf(arrayListOf<String>()) }
+    var readError by rememberSaveable { mutableStateOf(false) }
+    val resolver = context.contentResolver
+
+    fun cleanUp(old: CalendarFile, keepFolder: Boolean) {
+        files.clear(old)
+        if (!keepFolder) runCatching {
+            resolver.releasePersistableUriPermission(Uri.parse(old.folder), Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+    }
+
+    fun connect(uri: Uri, fileName: String) {
+        val name = uri.toString()
+        if (selected?.folder == name && selected.name == fileName) return
+        scope.launch {
+            val valid = withContext(Dispatchers.IO) { files.canOpen(uri, fileName) }
+            val granted = valid && runCatching {
+                resolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }.isSuccess
+            if (!granted) {
+                readError = true
+                return@launch
+            }
+            edit {
+                val old = snapshot().calendarFile
+                setCalendarFile(CalendarFile(name, fileName))
+                if (old != null) withContext(Dispatchers.IO) { cleanUp(old, old.folder == name) }
+            }
+        }
+    }
+
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val uri = result.data?.data ?: return@rememberLauncherForActivityResult
+        if (result.resultCode != android.app.Activity.RESULT_OK) return@rememberLauncherForActivityResult
+        scope.launch {
+            val names = withContext(Dispatchers.IO) { runCatching { files.fileNames(uri) }.getOrDefault(emptyList()) }
+            when (names.size) {
+                0 -> readError = true
+                1 -> connect(uri, names.single())
+                else -> {
+                    fileNames = ArrayList(names)
+                    folder = uri.toString()
+                }
+            }
+        }
+    }
+
+    Row(Modifier.padding(horizontal = 8.dp)) {
+        TextButton(onClick = { showHelp = true }) {
+            Text(stringResource(R.string.calendar_file_title))
+        }
+        if (selected != null) {
+            TextButton(onClick = {
+                edit {
+                    val old = snapshot().calendarFile
+                    setCalendarFile(null)
+                    if (old != null) withContext(Dispatchers.IO) { cleanUp(old, false) }
+                }
+            }) { Text(stringResource(R.string.calendar_file_disconnect)) }
+        }
+    }
+
+    if (showHelp) {
+        AlertDialog(
+            onDismissRequest = { showHelp = false },
+            title = { Text(stringResource(R.string.calendar_file_title)) },
+            text = { Text(stringResource(R.string.calendar_file_help)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    showHelp = false
+                    picker.launch(
+                        Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
+                            .putExtra(Intent.EXTRA_LOCAL_ONLY, true)
+                            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION),
+                    )
+                }) { Text(stringResource(R.string.calendar_file_choose_folder)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showHelp = false }) { Text(stringResource(R.string.action_cancel)) }
+            },
+        )
+    }
+
+    folder?.let { folderName ->
+        AlertDialog(
+            onDismissRequest = { folder = null },
+            title = { Text(stringResource(R.string.calendar_file_choose_file)) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    for (name in fileNames) {
+                        TextButton(onClick = {
+                            folder = null
+                            connect(Uri.parse(folderName), name)
+                        }) { Text(name) }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { folder = null }) { Text(stringResource(R.string.action_cancel)) }
+            },
+        )
+    }
+
+    if (readError) {
+        AlertDialog(
+            onDismissRequest = { readError = false },
+            title = { Text(stringResource(R.string.calendar_file_title)) },
+            text = { Text(stringResource(R.string.calendar_file_unavailable)) },
+            confirmButton = {
+                TextButton(onClick = { readError = false }) { Text(stringResource(R.string.action_done)) }
             },
         )
     }

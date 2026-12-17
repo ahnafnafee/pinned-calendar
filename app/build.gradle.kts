@@ -79,6 +79,7 @@ dependencies {
     implementation(libs.androidx.graphics.shapes)
     implementation(libs.wavy.slider)
     implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.biweekly)
     // Billing logs its own usage to Google through datatransport, which also adds INTERNET.
     // The app promises no network access and no tracking, so the transport is left out;
     // billing wraps every telemetry call in a catch-all and works without it.
