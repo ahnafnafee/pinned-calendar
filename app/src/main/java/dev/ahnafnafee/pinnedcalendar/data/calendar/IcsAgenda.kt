@@ -1,6 +1,6 @@
 package dev.ahnafnafee.pinnedcalendar.data.calendar
 
-import biweekly.Biweekly
+import biweekly.io.text.ICalReader
 import dev.ahnafnafee.pinnedcalendar.domain.model.AgendaItem
 import dev.ahnafnafee.pinnedcalendar.domain.model.ItemKind
 import java.time.Duration
@@ -18,7 +18,7 @@ internal class IcsAgenda(
         val input = text.trim().removePrefix("\uFEFF")
         require(input.startsWith("BEGIN:VCALENDAR", ignoreCase = true) &&
             input.endsWith("END:VCALENDAR", ignoreCase = true))
-        val calendars = Biweekly.parse(input).all()
+        val calendars = ICalReader(input).use { it.readAll() }
         require(calendars.isNotEmpty())
         return buildList {
             calendars.forEachIndexed { calendarIndex, calendar ->

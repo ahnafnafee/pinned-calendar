@@ -79,7 +79,10 @@ dependencies {
     implementation(libs.androidx.graphics.shapes)
     implementation(libs.wavy.slider)
     implementation(libs.kotlinx.coroutines.android)
-    implementation(libs.biweekly)
+    implementation(libs.biweekly) {
+        // Calendar files use the text reader; the JSON reader is unused.
+        exclude(group = "com.fasterxml.jackson.core")
+    }
     // Play libraries bring an older Fragment; ActivityResult needs 1.3.0 or later.
     implementation(libs.androidx.fragment)
     implementation(libs.play.review.ktx)
