@@ -91,6 +91,14 @@
     <string name="window_seven_days">7 hari</string>
     <string name="window_fourteen_days">14 hari</string>
     <string name="settings_calendars">Kalender</string>
+    <string name="settings_calendars_empty">Belum ada kalender yang disinkronkan ke perangkat ini.</string>
+    <string name="settings_calendar_choose_one">Tampilkan satu kalender saja</string>
+    <string name="settings_calendar_only_selected">Hanya kalender ini yang ditampilkan</string>
+    <string name="settings_calendar_show_all">Tampilkan semua kalender</string>
+    <string name="settings_calendar_unavailable">Kalender yang dipilih tidak tersedia. Pilih kalender lain atau tampilkan semuanya.</string>
+    <string name="settings_calendar_proton">Menggunakan Proton Calendar?</string>
+    <string name="settings_calendar_proton_help">Jika Anda memiliki paket Proton berbayar, buat tautan berbagi hanya-baca di web. Berlangganan lewat layanan yang disinkronkan ke Android, seperti Google Kalender. Aktifkan sinkronisasi lalu pilih kalender di sini. Siapa pun yang memiliki tautan dapat melihat detail yang Anda bagikan.</string>
+    <string name="settings_calendar_proton_guide">Panduan penyiapan Proton</string>
     <string name="settings_calendars_permission">Berikan akses kalender untuk memilih kalender yang ditampilkan.</string>
     <string name="settings_display">Tampilan</string>
     <string name="settings_group_by_day">Kelompokkan menurut hari</string>

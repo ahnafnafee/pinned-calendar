@@ -62,6 +62,10 @@ No sign-in, no cloud, no internet permission. Your schedule never leaves the pho
 
 </details>
 
+To pin a single calendar, open **Settings → Calendars → Show only one calendar** and pick the calendar by name and account. **Show all calendars** restores the full list.
+
+Proton Calendar users with a paid plan can [create a read-only sharing link](https://proton.me/support/share-calendar-via-link) and [subscribe to it in Google Calendar on the web](https://support.google.com/calendar/answer/37100?co=GENIE.Platform%3DDesktop). [Enable sync for that calendar on Android](https://support.google.com/calendar/answer/6261951?co=GENIE.Platform%3DAndroid), then choose it in Pinned Calendar. Anyone with the Proton link can see the details you choose to share.
+
 ## Features
 
 ### An agenda that stays pinned

@@ -91,6 +91,14 @@
     <string name="window_seven_days">7 日間</string>
     <string name="window_fourteen_days">14 日間</string>
     <string name="settings_calendars">カレンダー</string>
+    <string name="settings_calendars_empty">この端末に同期されているカレンダーはありません。</string>
+    <string name="settings_calendar_choose_one">カレンダーを1つだけ表示</string>
+    <string name="settings_calendar_only_selected">このカレンダーのみ表示中</string>
+    <string name="settings_calendar_show_all">すべてのカレンダーを表示</string>
+    <string name="settings_calendar_unavailable">選択したカレンダーは利用できません。別のカレンダーを選ぶか、すべて表示してください。</string>
+    <string name="settings_calendar_proton">Proton Calendarをお使いですか？</string>
+    <string name="settings_calendar_proton_help">Protonの有料プランでは、Webで閲覧専用の共有リンクを作成できます。Google カレンダーなど、Androidに同期するサービスでリンクを購読してください。同期を有効にして、ここでカレンダーを選びます。リンクを知っている人は共有した詳細を閲覧できます。</string>
+    <string name="settings_calendar_proton_guide">Protonの設定ガイド</string>
     <string name="settings_calendars_permission">表示するカレンダーを選ぶには、カレンダーへのアクセスを許可してください。</string>
     <string name="settings_display">表示</string>
     <string name="settings_group_by_day">日ごとにグループ化</string>

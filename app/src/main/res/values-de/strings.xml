@@ -91,6 +91,14 @@
     <string name="window_seven_days">7 Tage</string>
     <string name="window_fourteen_days">14 Tage</string>
     <string name="settings_calendars">Kalender</string>
+    <string name="settings_calendars_empty">Keine Kalender mit diesem Gerät synchronisiert.</string>
+    <string name="settings_calendar_choose_one">Nur einen Kalender anzeigen</string>
+    <string name="settings_calendar_only_selected">Nur dieser Kalender wird angezeigt</string>
+    <string name="settings_calendar_show_all">Alle Kalender anzeigen</string>
+    <string name="settings_calendar_unavailable">Der ausgewählte Kalender ist nicht verfügbar. Wähle einen anderen oder zeige alle an.</string>
+    <string name="settings_calendar_proton">Nutzt du Proton Calendar?</string>
+    <string name="settings_calendar_proton_help">Erstelle mit einem kostenpflichtigen Proton-Tarif im Web einen schreibgeschützten Freigabelink. Abonniere ihn in einem Dienst mit Android-Synchronisierung, etwa Google Kalender. Aktiviere die Synchronisierung und wähle den Kalender hier aus. Alle mit dem Link können die freigegebenen Details sehen.</string>
+    <string name="settings_calendar_proton_guide">Proton-Anleitung</string>
     <string name="settings_calendars_permission">Kalenderzugriff gewähren, um angezeigte Kalender auszuwählen.</string>
     <string name="settings_display">Anzeige</string>
     <string name="settings_group_by_day">Nach Tag gruppieren</string>

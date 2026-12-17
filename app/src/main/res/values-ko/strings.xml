@@ -91,6 +91,14 @@
     <string name="window_seven_days">7일</string>
     <string name="window_fourteen_days">14일</string>
     <string name="settings_calendars">캘린더</string>
+    <string name="settings_calendars_empty">이 기기에 동기화된 캘린더가 없습니다.</string>
+    <string name="settings_calendar_choose_one">캘린더 하나만 표시</string>
+    <string name="settings_calendar_only_selected">이 캘린더만 표시됩니다</string>
+    <string name="settings_calendar_show_all">모든 캘린더 표시</string>
+    <string name="settings_calendar_unavailable">선택한 캘린더를 사용할 수 없습니다. 다른 캘린더를 선택하거나 모두 표시하세요.</string>
+    <string name="settings_calendar_proton">Proton Calendar를 사용하시나요?</string>
+    <string name="settings_calendar_proton_help">Proton 유료 요금제를 사용한다면 웹에서 읽기 전용 공유 링크를 만드세요. Google Calendar처럼 Android와 동기화되는 서비스에서 링크를 구독하세요. 동기화를 켠 뒤 여기서 캘린더를 선택하세요. 링크를 가진 사람은 누구나 공유한 세부 정보를 볼 수 있습니다.</string>
+    <string name="settings_calendar_proton_guide">Proton 설정 가이드</string>
     <string name="settings_calendars_permission">표시할 캘린더를 선택하려면 캘린더 접근을 허용하세요.</string>
     <string name="settings_display">표시</string>
     <string name="settings_group_by_day">날짜별 그룹화</string>

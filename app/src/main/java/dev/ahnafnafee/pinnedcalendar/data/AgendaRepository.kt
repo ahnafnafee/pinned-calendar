@@ -26,13 +26,17 @@ class AgendaRepository(
     private val events = CalendarEventsDataSource(context, zone)
     private val windows = WindowCalculator(clock, zone)
 
-    suspend fun agenda(mode: WindowMode, excludedCalendarIds: Set<String>): List<AgendaItem> {
+    suspend fun agenda(
+        mode: WindowMode,
+        excludedCalendarIds: Set<String>,
+        onlyCalendarId: String? = null,
+    ): List<AgendaItem> {
         val (start, end) = windows.window(mode)
         val today = Instant.ofEpochMilli(start).atZone(zone).toLocalDate()
         val items = mutableListOf<AgendaItem>()
 
         if (hasCalendarPermission()) {
-            val calendarItems = events.eventsInWindow(start, end, excludedCalendarIds)
+            val calendarItems = events.eventsInWindow(start, end, excludedCalendarIds, onlyCalendarId)
             items += if (mode == WindowMode.TODAY) {
                 calendarItems.map { it.copy(displayDate = today) }
             } else calendarItems

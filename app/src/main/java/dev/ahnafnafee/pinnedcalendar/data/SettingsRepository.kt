@@ -67,6 +67,13 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         p[EXCLUDED] = cur
     }
 
+    suspend fun showOnlyCalendar(id: String) = update { it[ONLY_CALENDAR] = id }
+
+    suspend fun showAllCalendars() = update {
+        it.remove(ONLY_CALENDAR)
+        it.remove(EXCLUDED)
+    }
+
     fun displaySettings(s: AppSettings) =
         DisplaySettings(s.maxItems, s.hideCompletedTasks, s.groupByDay, s.windowMode)
 
@@ -78,6 +85,7 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         doubleSwipeDismiss = this[DOUBLE_SWIPE] ?: false,
         windowMode = this[WINDOW].toEnum(WindowMode.THIS_WEEK) { WindowMode.valueOf(it) },
         excludedCalendarIds = this[EXCLUDED] ?: emptySet(),
+        onlyCalendarId = this[ONLY_CALENDAR],
         groupByDay = this[GROUP] ?: true,
         hideCompletedTasks = this[HIDE_DONE] ?: true,
         maxItems = this[MAX] ?: 6,
@@ -109,6 +117,7 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         val LAST_DISMISS = longPreferencesKey("last_dismiss_at")
         val WINDOW = stringPreferencesKey("window_mode")
         val EXCLUDED = stringSetPreferencesKey("excluded_cal_ids")
+        val ONLY_CALENDAR = stringPreferencesKey("only_calendar_id")
         val GROUP = booleanPreferencesKey("group_by_day")
         val HIDE_DONE = booleanPreferencesKey("hide_completed")
         val MAX = intPreferencesKey("max_items")

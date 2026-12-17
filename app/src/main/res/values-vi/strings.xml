@@ -91,6 +91,14 @@
     <string name="window_seven_days">7 ngày</string>
     <string name="window_fourteen_days">14 ngày</string>
     <string name="settings_calendars">Lịch</string>
+    <string name="settings_calendars_empty">Không có lịch nào được đồng bộ với thiết bị này.</string>
+    <string name="settings_calendar_choose_one">Chỉ hiển thị một lịch</string>
+    <string name="settings_calendar_only_selected">Chỉ hiển thị lịch này</string>
+    <string name="settings_calendar_show_all">Hiển thị tất cả lịch</string>
+    <string name="settings_calendar_unavailable">Lịch đã chọn không khả dụng. Hãy chọn lịch khác hoặc hiển thị tất cả.</string>
+    <string name="settings_calendar_proton">Bạn dùng Proton Calendar?</string>
+    <string name="settings_calendar_proton_help">Nếu dùng gói Proton trả phí, hãy tạo liên kết chia sẻ chỉ đọc trên web. Đăng ký liên kết trong dịch vụ có đồng bộ với Android, chẳng hạn như Lịch Google. Bật đồng bộ rồi chọn lịch tại đây. Bất kỳ ai có liên kết đều có thể xem thông tin bạn chia sẻ.</string>
+    <string name="settings_calendar_proton_guide">Hướng dẫn cài đặt Proton</string>
     <string name="settings_calendars_permission">Cấp quyền truy cập lịch để chọn lịch nào sẽ hiển thị.</string>
     <string name="settings_display">Hiển thị</string>
     <string name="settings_group_by_day">Nhóm theo ngày</string>

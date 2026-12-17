@@ -91,6 +91,14 @@
     <string name="window_seven_days">7 दिन</string>
     <string name="window_fourteen_days">14 दिन</string>
     <string name="settings_calendars">कैलेंडर</string>
+    <string name="settings_calendars_empty">इस डिवाइस पर कोई कैलेंडर सिंक नहीं है।</string>
+    <string name="settings_calendar_choose_one">सिर्फ़ एक कैलेंडर दिखाएँ</string>
+    <string name="settings_calendar_only_selected">सिर्फ़ यह कैलेंडर दिख रहा है</string>
+    <string name="settings_calendar_show_all">सभी कैलेंडर दिखाएँ</string>
+    <string name="settings_calendar_unavailable">चुना गया कैलेंडर उपलब्ध नहीं है। कोई दूसरा चुनें या सभी दिखाएँ।</string>
+    <string name="settings_calendar_proton">क्या आप Proton Calendar इस्तेमाल करते हैं?</string>
+    <string name="settings_calendar_proton_help">अगर आपके पास Proton का सशुल्क प्लान है, तो वेब पर सिर्फ़ देखने वाला शेयर लिंक बनाएँ। Google Calendar जैसी Android से सिंक होने वाली सेवा में इस लिंक की सदस्यता लें। सिंक चालू करें और यहाँ कैलेंडर चुनें। लिंक वाला कोई भी व्यक्ति साझा की गई जानकारी देख सकता है।</string>
+    <string name="settings_calendar_proton_guide">Proton सेटअप गाइड</string>
     <string name="settings_calendars_permission">दिखाए जाने वाले कैलेंडर चुनने के लिए कैलेंडर की अनुमति दें।</string>
     <string name="settings_display">दिखावट</string>
     <string name="settings_group_by_day">दिन के अनुसार समूह बनाएँ</string>
