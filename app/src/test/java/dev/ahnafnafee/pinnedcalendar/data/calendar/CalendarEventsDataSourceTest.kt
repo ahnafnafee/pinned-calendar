@@ -31,7 +31,7 @@ class CalendarEventsDataSourceTest {
         until: String,
         vararg events: Event,
         excludedCalendarIds: Set<String> = emptySet(),
-        onlyCalendarId: String? = null,
+        includedCalendarIds: Set<String>? = null,
     ): List<String> {
         val provider = object : ContentProvider() {
             override fun onCreate() = true
@@ -60,7 +60,7 @@ class CalendarEventsDataSourceTest {
                 Instant.parse(from).toEpochMilli(),
                 Instant.parse(until).toEpochMilli(),
                 excludedCalendarIds,
-                onlyCalendarId,
+                includedCalendarIds,
             )
             .map { it.title }
     }
@@ -74,7 +74,7 @@ class CalendarEventsDataSourceTest {
             Event("Work", begin, end, false, calendarId = 2),
             Event("New calendar", begin, end, false, calendarId = 3),
             excludedCalendarIds = setOf("2"),
-            onlyCalendarId = "2",
+            includedCalendarIds = setOf("2"),
         )
         assertEquals(listOf("Work"), result)
     }

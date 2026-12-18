@@ -98,10 +98,9 @@
     <string name="calendar_file_choose_file">Takvim dosyası seç</string>
     <string name="calendar_file_disconnect">Dosya bağlantısını kes</string>
     <string name="calendar_file_unavailable">Takvim dosyası açılamadı. Bu telefona bir .ics dosyası kaydedin ve klasörünü yeniden seçin.</string>
-    <string name="settings_calendar_choose_one">Yalnızca bir takvim göster</string>
-    <string name="settings_calendar_only_selected">Yalnızca bu takvim gösteriliyor</string>
-    <string name="settings_calendar_show_all">Tüm takvimleri göster</string>
-    <string name="settings_calendar_unavailable">Seçilen takvim kullanılamıyor. Başka bir takvim seçin veya tümünü gösterin.</string>
+    <string name="settings_calendar_choose">Takvimleri seç</string>
+    <string name="settings_calendar_selection_count">%2$d takvimden %1$d tanesi seçildi</string>
+    <string name="settings_calendar_select_all">Tümünü seç</string>
     <string name="settings_calendar_proton">Proton Calendar kullanıyor musunuz?</string>
     <string name="calendar_file_proton_free">Ücretsiz planda Proton Calendar web sitesinden takviminizi dışa aktarın. Ardından bu ayarlarda Takvim dosyasını seçin.</string>
     <string name="settings_calendar_proton_help">Ücretli Proton planınız varsa web üzerinden salt okunur bir paylaşım bağlantısı oluşturun. Google Takvim gibi Android ile eşitlenen bir hizmette bağlantıya abone olun. Eşitlemeyi açın ve takvimi burada seçin. Bağlantıya sahip herkes paylaştığınız ayrıntıları görebilir.</string>

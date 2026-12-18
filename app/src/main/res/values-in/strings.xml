@@ -98,10 +98,9 @@
     <string name="calendar_file_choose_file">Pilih file kalender</string>
     <string name="calendar_file_disconnect">Putuskan tautan file</string>
     <string name="calendar_file_unavailable">File kalender tidak dapat dibuka. Simpan file .ics di ponsel ini dan pilih lagi foldernya.</string>
-    <string name="settings_calendar_choose_one">Tampilkan satu kalender saja</string>
-    <string name="settings_calendar_only_selected">Hanya kalender ini yang ditampilkan</string>
-    <string name="settings_calendar_show_all">Tampilkan semua kalender</string>
-    <string name="settings_calendar_unavailable">Kalender yang dipilih tidak tersedia. Pilih kalender lain atau tampilkan semuanya.</string>
+    <string name="settings_calendar_choose">Pilih kalender</string>
+    <string name="settings_calendar_selection_count">%1$d dari %2$d dipilih</string>
+    <string name="settings_calendar_select_all">Pilih semua</string>
     <string name="settings_calendar_proton">Menggunakan Proton Calendar?</string>
     <string name="calendar_file_proton_free">Jika memakai paket gratis, ekspor kalender dari Proton Calendar di web. Lalu pilih File kalender di pengaturan ini.</string>
     <string name="settings_calendar_proton_help">Jika Anda memiliki paket Proton berbayar, buat tautan berbagi hanya-baca di web. Berlangganan lewat layanan yang disinkronkan ke Android, seperti Google Kalender. Aktifkan sinkronisasi lalu pilih kalender di sini. Siapa pun yang memiliki tautan dapat melihat detail yang Anda bagikan.</string>

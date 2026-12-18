@@ -25,9 +25,15 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.FlowRowScope
@@ -95,6 +101,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -272,10 +279,10 @@ class MainActivity : ComponentActivity() {
 
                 LaunchedEffect(
                     reloadTick.intValue, s.windowMode, s.excludedCalendarIds,
-                    s.onlyCalendarId, s.calendarFile, todoList,
+                    s.includedCalendarIds, s.calendarFiles, todoList,
                 ) {
                     agendaItems = withContext(Dispatchers.IO) {
-                        AgendaRepository(activity).agenda(s.windowMode, s.excludedCalendarIds, s.onlyCalendarId, s.calendarFile)
+                        AgendaRepository(activity).agenda(s.windowMode, s.excludedCalendarIds, s.includedCalendarIds, s.calendarFiles)
                     }
                 }
 
@@ -373,6 +380,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun TodosTab(
     agendaItems: List<AgendaItem>,
@@ -390,41 +398,41 @@ private fun TodosTab(
     WeekOverviewCard(agendaItems)
 
     SettingsCard(stringResource(R.string.todos_title)) {
-        Row(
+        Column(
             Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
+            fun addTodo() {
+                val title = newTitle.trim()
+                if (title.isEmpty()) return
+                newTitle = ""
+                onAdd(title)
+            }
+
             OutlinedTextField(
                 value = newTitle,
                 onValueChange = { newTitle = it },
                 label = { Text(stringResource(R.string.todo_new_due_today)) },
                 singleLine = true,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { addTodo() }),
                 shape = AppShape.field,
-                trailingIcon = {
-                    // Expands the quick add into the full editor: schedule, priority, notes.
-                    IconButton(onClick = { drafting = true }) {
-                        Text(
-                            "⋯",
-                            style = MaterialTheme.typography.titleLarge,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                    }
-                },
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.fillMaxWidth(),
             )
-            Spacer(Modifier.width(8.dp))
-            // The outlined field reserves headroom for its floating label; nudge the button down
-            // so it centers on the field's box rather than the composable's full height.
-            Button(
-                modifier = Modifier.padding(top = 8.dp),
-                onClick = {
-                    val title = newTitle
-                    if (title.isNotBlank()) {
-                        newTitle = ""
-                        onAdd(title)
-                    }
-                },
-            ) { Text(stringResource(R.string.action_add)) }
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                TextButton(
+                    onClick = { drafting = true },
+                    contentPadding = PaddingValues(end = 12.dp),
+                ) {
+                    Text(stringResource(R.string.todo_schedule))
+                }
+                Button(enabled = newTitle.isNotBlank(), onClick = ::addTodo) {
+                    Text(stringResource(R.string.action_add))
+                }
+            }
         }
         if (todoList.isEmpty()) {
             CardCaption(stringResource(R.string.todo_empty))
@@ -1433,84 +1441,48 @@ private fun CalendarSettings(
     deviceCalendars: List<CalendarInfo>,
     edit: (suspend SettingsRepository.() -> Unit) -> Unit,
 ) {
-    val calendars = deviceCalendars + listOfNotNull(settings.calendarFile?.let {
-        CalendarInfo(CalendarFile.SOURCE_ID, it.name, null, stringResource(R.string.calendar_file_title))
-    })
-    var choosingCalendar by rememberSaveable { mutableStateOf(false) }
+    val calendars = deviceCalendars + settings.calendarFiles.map {
+        CalendarInfo(it.sourceId, it.name, null, stringResource(R.string.calendar_file_title))
+    }
+    var draft by rememberSaveable { mutableStateOf<ArrayList<String>?>(null) }
     var showingProtonHelp by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
-    val onlyCalendarId = settings.onlyCalendarId
+    val knownIds = calendars.mapTo(LinkedHashSet()) { it.id }
+    val selectedIds = settings.includedCalendarIds?.intersect(knownIds)
+        ?: (knownIds - settings.excludedCalendarIds)
 
     SettingsCard(stringResource(R.string.settings_calendars)) {
-        if (calendars.isEmpty()) {
+        if (calendars.isNotEmpty()) {
+            CalendarSettingsRow(
+                title = stringResource(R.string.settings_calendar_choose),
+                subtitle = stringResource(R.string.settings_calendar_selection_count, selectedIds.size, calendars.size),
+                onClick = { draft = ArrayList(selectedIds) },
+            )
+        } else {
             val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CALENDAR) ==
                 PackageManager.PERMISSION_GRANTED
             CardCaption(stringResource(
                 if (granted) R.string.settings_calendars_empty else R.string.settings_calendars_permission,
             ))
         }
-        Row(Modifier.padding(horizontal = 8.dp)) {
-            TextButton(
-                enabled = calendars.isNotEmpty(),
-                onClick = { choosingCalendar = true },
-            ) { Text(stringResource(R.string.settings_calendar_choose_one)) }
-            if (onlyCalendarId != null || settings.excludedCalendarIds.isNotEmpty()) {
-                TextButton(onClick = { edit { showAllCalendars() } }) {
-                    Text(stringResource(R.string.settings_calendar_show_all))
-                }
-            }
-        }
-        if (onlyCalendarId != null) {
-            val selected = calendars.firstOrNull { it.id == onlyCalendarId }
-            if (selected == null) CardCaption(stringResource(R.string.settings_calendar_unavailable))
-            else CalendarListItem(selected, supportingText = {
-                Text(stringResource(R.string.settings_calendar_only_selected))
-            })
-        } else {
-            calendars.forEach { calendar ->
-                CalendarListItem(calendar, trailingContent = {
-                    Switch(
-                        checked = calendar.id !in settings.excludedCalendarIds,
-                        onCheckedChange = { on -> edit { setCalendarExcluded(calendar.id, !on) } },
-                    )
-                })
-            }
-        }
-        CalendarFileControls(settings.calendarFile, edit)
-        Row(Modifier.padding(start = 8.dp)) {
-            TextButton(onClick = { showingProtonHelp = true }) {
-                Text(stringResource(R.string.settings_calendar_proton))
-            }
-        }
+        CalendarFileControls(settings.calendarFiles, edit)
+        CalendarSettingsRow(
+            title = stringResource(R.string.settings_calendar_proton),
+            onClick = { showingProtonHelp = true },
+        )
     }
 
-    if (choosingCalendar) {
-        AlertDialog(
-            onDismissRequest = { choosingCalendar = false },
-            title = { Text(stringResource(R.string.settings_calendar_choose_one)) },
-            text = {
-                Column(Modifier.verticalScroll(rememberScrollState())) {
-                    calendars.forEach { calendar ->
-                        CalendarListItem(
-                            calendar,
-                            modifier = Modifier.selectable(
-                                selected = calendar.id == onlyCalendarId,
-                                role = Role.RadioButton,
-                                onClick = {
-                                    choosingCalendar = false
-                                    edit { showOnlyCalendar(calendar.id) }
-                                },
-                            ),
-                            trailingContent = {
-                                RadioButton(selected = calendar.id == onlyCalendarId, onClick = null)
-                            },
-                        )
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { choosingCalendar = false }) { Text(stringResource(R.string.action_cancel)) }
+    draft?.let { draftIds ->
+        CalendarPicker(
+            calendars = calendars,
+            selectedIds = draftIds.toSet().intersect(knownIds),
+            onChange = { draft = ArrayList(it) },
+            onDismiss = { draft = null },
+            onSave = {
+                val selection = draftIds.toSet().intersect(knownIds)
+                if (selection != selectedIds) edit { setCalendarSelection(knownIds, selection) }
+                draft = null
             },
         )
     }
@@ -1539,7 +1511,7 @@ private fun CalendarSettings(
 
 @Composable
 private fun CalendarFileControls(
-    selected: CalendarFile?,
+    selected: List<CalendarFile>,
     edit: (suspend SettingsRepository.() -> Unit) -> Unit,
 ) {
     val context = LocalContext.current
@@ -1569,11 +1541,7 @@ private fun CalendarFileControls(
                 readError = true
                 return@launch
             }
-            edit {
-                val old = snapshot().calendarFile
-                setCalendarFile(CalendarFile(name, fileName))
-                if (old != null) withContext(Dispatchers.IO) { cleanUp(old, old.folder == name) }
-            }
+            edit { addCalendarFile(CalendarFile(name, fileName)) }
         }
     }
 
@@ -1593,26 +1561,32 @@ private fun CalendarFileControls(
         }
     }
 
-    Row(Modifier.padding(horizontal = 8.dp)) {
-        TextButton(onClick = { showHelp = true }) {
-            Text(stringResource(R.string.calendar_file_title))
-        }
-        if (selected != null) {
-            TextButton(onClick = {
-                edit {
-                    val old = snapshot().calendarFile
-                    setCalendarFile(null)
-                    if (old != null) withContext(Dispatchers.IO) { cleanUp(old, false) }
-                }
-            }) { Text(stringResource(R.string.calendar_file_disconnect)) }
-        }
-    }
+    CalendarSettingsRow(
+        title = stringResource(R.string.calendar_file_title),
+        subtitle = selected.singleOrNull()?.name,
+        onClick = { showHelp = true },
+    )
 
     if (showHelp) {
         AlertDialog(
             onDismissRequest = { showHelp = false },
             title = { Text(stringResource(R.string.calendar_file_title)) },
-            text = { Text(stringResource(R.string.calendar_file_help)) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    Text(stringResource(R.string.calendar_file_help))
+                    for (file in selected) {
+                        Text(file.name, modifier = Modifier.padding(top = 12.dp))
+                        TextButton(onClick = {
+                            showHelp = false
+                            edit {
+                                removeCalendarFile(file)
+                                val keepFolder = snapshot().calendarFiles.any { it.folder == file.folder }
+                                withContext(Dispatchers.IO) { cleanUp(file, keepFolder) }
+                            }
+                        }) { Text(stringResource(R.string.calendar_file_disconnect)) }
+                    }
+                }
+            },
             confirmButton = {
                 TextButton(onClick = {
                     showHelp = false
@@ -1662,27 +1636,83 @@ private fun CalendarFileControls(
 }
 
 @Composable
-private fun CalendarListItem(
-    calendar: CalendarInfo,
-    modifier: Modifier = ListInset,
-    supportingText: @Composable (() -> Unit)? = null,
-    trailingContent: @Composable (() -> Unit)? = null,
-) {
+private fun CalendarSettingsRow(title: String, onClick: () -> Unit, subtitle: String? = null) {
     ListItem(
         colors = transparentListItem(),
-        modifier = modifier,
-        leadingContent = { ColorDot(calendar.colorHex) },
-        headlineContent = { Text(calendar.name) },
-        supportingContent = if (calendar.account != null || supportingText != null) {
-            {
-                Column {
-                    calendar.account?.let { Text(it) }
-                    supportingText?.invoke()
+        modifier = Modifier.clickable(role = Role.Button, onClick = onClick).then(ListInset),
+        headlineContent = { Text(title) },
+        supportingContent = subtitle?.let { { Text(it) } },
+        trailingContent = {
+            Icon(
+                painterResource(R.drawable.ic_chevron_end),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        },
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+private fun CalendarPicker(
+    calendars: List<CalendarInfo>,
+    selectedIds: Set<String>,
+    onChange: (Set<String>) -> Unit,
+    onDismiss: () -> Unit,
+    onSave: () -> Unit,
+) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    ) {
+        Column {
+            Text(
+                stringResource(R.string.settings_calendar_choose),
+                modifier = Modifier.padding(horizontal = 24.dp),
+                style = MaterialTheme.typography.titleLarge,
+            )
+            CardCaption(stringResource(R.string.settings_calendar_selection_count, selectedIds.size, calendars.size))
+            FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(
+                    enabled = selectedIds.size < calendars.size,
+                    onClick = { onChange(calendars.mapTo(LinkedHashSet()) { it.id }) },
+                ) { Text(stringResource(R.string.settings_calendar_select_all)) }
+                TextButton(enabled = selectedIds.isNotEmpty(), onClick = { onChange(emptySet()) }) {
+                    Text(stringResource(R.string.action_clear))
                 }
             }
-        } else null,
-        trailingContent = trailingContent,
-    )
+            LazyColumn(Modifier.weight(1f, fill = false)) {
+                calendars.groupBy { it.account }.forEach { (account, group) ->
+                    if (account != null) {
+                        item { CardCaption(account) }
+                    }
+                    items(group, key = { it.id }) { calendar ->
+                        val selected = calendar.id in selectedIds
+                        ListItem(
+                            colors = transparentListItem(),
+                            modifier = Modifier.toggleable(
+                                value = selected,
+                                role = Role.Checkbox,
+                                onValueChange = { checked ->
+                                    onChange(if (checked) selectedIds + calendar.id else selectedIds - calendar.id)
+                                },
+                            ).padding(horizontal = 8.dp),
+                            leadingContent = { ColorDot(calendar.colorHex) },
+                            headlineContent = { Text(calendar.name) },
+                            trailingContent = { Checkbox(checked = selected, onCheckedChange = null) },
+                        )
+                    }
+                }
+            }
+            FlowRow(
+                Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+            ) {
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+                Button(onClick = onSave) { Text(stringResource(R.string.action_save)) }
+            }
+        }
+    }
 }
 
 @Composable

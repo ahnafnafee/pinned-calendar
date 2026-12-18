@@ -1,5 +1,6 @@
 package dev.ahnafnafee.pinnedcalendar.data
 
+import dev.ahnafnafee.pinnedcalendar.data.calendar.CalendarFile
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -33,16 +34,40 @@ class SettingsRepositoryTest {
 
     @Test fun single_calendar_selection_and_show_all_persist() = runTest {
         val repo = newRepo()
-        repo.setCalendarExcluded("2", true)
-        repo.showOnlyCalendar("2")
-        assertEquals("2", repo.snapshot().onlyCalendarId)
+        val calendars = setOf("1", "2", "3")
+        repo.setCalendarSelection(calendars, setOf("2"))
+        assertEquals(setOf("2"), repo.snapshot().includedCalendarIds)
 
-        repo.showOnlyCalendar("3")
-        assertEquals("3", repo.snapshot().onlyCalendarId)
+        repo.setCalendarSelection(calendars, setOf("1", "3"))
+        assertEquals(null, repo.snapshot().includedCalendarIds)
+        assertEquals(setOf("2"), repo.snapshot().excludedCalendarIds)
 
-        repo.showAllCalendars()
-        assertEquals(null, repo.snapshot().onlyCalendarId)
+        repo.setCalendarSelection(calendars, emptySet())
+        assertEquals(calendars, repo.snapshot().excludedCalendarIds)
+
+        repo.setCalendarSelection(calendars, calendars)
+        assertEquals(null, repo.snapshot().includedCalendarIds)
         assertTrue(repo.snapshot().excludedCalendarIds.isEmpty())
+    }
+
+    @Test fun adding_calendar_files_preserves_the_selected_device_calendar_and_existing_files() = runTest {
+        val repo = newRepo()
+        val devices = setOf("personal", "work")
+        repo.setCalendarSelection(devices, setOf("work"))
+        val first = CalendarFile("content://calendar/test", "first.ics")
+        val second = CalendarFile(first.folder, "second.ics")
+
+        repo.addCalendarFile(first)
+        repo.addCalendarFile(second)
+        repo.addCalendarFile(CalendarFile(first.folder, first.name))
+
+        val settings = repo.snapshot()
+        assertEquals(listOf(first, second), settings.calendarFiles)
+        assertEquals(setOf("work", first.sourceId, second.sourceId), settings.includedCalendarIds)
+
+        repo.removeCalendarFile(first)
+        assertEquals(listOf(second), repo.snapshot().calendarFiles)
+        assertEquals(setOf("work", second.sourceId), repo.snapshot().includedCalendarIds)
     }
 
     @Test fun todo_reminders_default_on_and_persist_disabled_state() = runTest {
