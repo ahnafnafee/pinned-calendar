@@ -13,11 +13,12 @@ import java.time.Instant
 import java.time.ZoneId
 import java.util.UUID
 
-data class CalendarFile(val folder: String, val name: String, val cacheId: String = UUID.randomUUID().toString()) {
-    companion object {
-        const val SOURCE_ID = "calendar_file"
-    }
-}
+data class CalendarFile(
+    val folder: String,
+    val name: String,
+    val cacheId: String = UUID.randomUUID().toString(),
+    val sourceId: String = "calendar_file_$cacheId",
+)
 
 /** Resolves a document by name on every read so replacing it keeps the feed connected. */
 internal class CalendarFileRepository(

@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import dev.ahnafnafee.pinnedcalendar.data.calendar.CalendarFile
+import org.json.JSONArray
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -62,38 +63,62 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
     suspend fun setPalette(p: AppPalette) = update { it[PALETTE] = p.name }
     suspend fun setFont(f: AppFont) = update { it[FONT] = f.name }
 
-    suspend fun setCalendarExcluded(id: String, excluded: Boolean) = update { p ->
-        val cur = (p[EXCLUDED] ?: emptySet()).toMutableSet()
-        if (excluded) cur.add(id) else cur.remove(id)
-        p[EXCLUDED] = cur
-    }
-
-    suspend fun showOnlyCalendar(id: String) = update { it[ONLY_CALENDAR] = id }
-
-    suspend fun showAllCalendars() = update {
+    suspend fun setCalendarSelection(knownIds: Set<String>, selectedIds: Set<String>) = update {
+        val selected = selectedIds.intersect(knownIds)
         it.remove(ONLY_CALENDAR)
-        it.remove(EXCLUDED)
-    }
-
-    suspend fun setCalendarFile(file: CalendarFile?) = update {
-        if (file == null) {
-            it.remove(CALENDAR_FILE_FOLDER)
-            it.remove(CALENDAR_FILE_NAME)
-            it.remove(CALENDAR_FILE_CACHE)
-            if (it[ONLY_CALENDAR] == CalendarFile.SOURCE_ID) it.remove(ONLY_CALENDAR)
-            it[EXCLUDED] = (it[EXCLUDED] ?: emptySet()) - CalendarFile.SOURCE_ID
+        if (selected.size == 1 && selected != knownIds) {
+            it[INCLUDED] = selected
         } else {
-            it[CALENDAR_FILE_FOLDER] = file.folder
-            it[CALENDAR_FILE_NAME] = file.name
-            it[CALENDAR_FILE_CACHE] = file.cacheId
+            it.remove(INCLUDED)
+            it[EXCLUDED] = if (selected == knownIds) emptySet() else {
+                ((it[EXCLUDED] ?: emptySet()) - knownIds) + (knownIds - selected)
+            }
         }
     }
 
-    private fun Preferences.calendarFile(): CalendarFile? {
-        val folder = this[CALENDAR_FILE_FOLDER] ?: return null
-        val name = this[CALENDAR_FILE_NAME] ?: return null
-        val cacheId = this[CALENDAR_FILE_CACHE] ?: return null
-        return CalendarFile(folder, name, cacheId)
+    suspend fun addCalendarFile(file: CalendarFile) = update {
+        val files = it.calendarFiles()
+        if (files.any { saved -> saved.folder == file.folder && saved.name == file.name }) return@update
+        it.writeCalendarFiles(files + file)
+        it.includedCalendars()?.let { included -> it[INCLUDED] = included + file.sourceId }
+        it.remove(ONLY_CALENDAR)
+    }
+
+    suspend fun removeCalendarFile(file: CalendarFile) = update {
+        it.writeCalendarFiles(it.calendarFiles().filterNot { saved -> saved.sourceId == file.sourceId })
+        it.includedCalendars()?.let { included ->
+            val remaining = included - file.sourceId
+            if (remaining.isEmpty()) it.remove(INCLUDED) else it[INCLUDED] = remaining
+        }
+        it.remove(ONLY_CALENDAR)
+        it[EXCLUDED] = (it[EXCLUDED] ?: emptySet()) - file.sourceId
+    }
+
+    private fun MutablePreferences.writeCalendarFiles(files: List<CalendarFile>) {
+        this[CALENDAR_FILES] = JSONArray().apply {
+            for (file in files) put(JSONArray(listOf(file.folder, file.name, file.cacheId, file.sourceId)))
+        }.toString()
+        remove(CALENDAR_FILE_FOLDER)
+        remove(CALENDAR_FILE_NAME)
+        remove(CALENDAR_FILE_CACHE)
+    }
+
+    private fun Preferences.includedCalendars(): Set<String>? =
+        this[INCLUDED] ?: this[ONLY_CALENDAR]?.let(::setOf)
+
+    private fun Preferences.calendarFiles(): List<CalendarFile> {
+        val stored = this[CALENDAR_FILES]
+        if (stored != null) {
+            val files = JSONArray(stored)
+            return List(files.length()) { index ->
+                val entry = files.getJSONArray(index)
+                CalendarFile(entry.getString(0), entry.getString(1), entry.getString(2), entry.getString(3))
+            }
+        }
+        val folder = this[CALENDAR_FILE_FOLDER] ?: return emptyList()
+        val name = this[CALENDAR_FILE_NAME] ?: return emptyList()
+        val cacheId = this[CALENDAR_FILE_CACHE] ?: return emptyList()
+        return listOf(CalendarFile(folder, name, cacheId, sourceId = "calendar_file"))
     }
 
     fun displaySettings(s: AppSettings) =
@@ -107,8 +132,8 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         doubleSwipeDismiss = this[DOUBLE_SWIPE] ?: false,
         windowMode = this[WINDOW].toEnum(WindowMode.THIS_WEEK) { WindowMode.valueOf(it) },
         excludedCalendarIds = this[EXCLUDED] ?: emptySet(),
-        onlyCalendarId = this[ONLY_CALENDAR],
-        calendarFile = calendarFile(),
+        includedCalendarIds = includedCalendars(),
+        calendarFiles = calendarFiles(),
         groupByDay = this[GROUP] ?: true,
         hideCompletedTasks = this[HIDE_DONE] ?: true,
         maxItems = this[MAX] ?: 6,
@@ -140,7 +165,9 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         val LAST_DISMISS = longPreferencesKey("last_dismiss_at")
         val WINDOW = stringPreferencesKey("window_mode")
         val EXCLUDED = stringSetPreferencesKey("excluded_cal_ids")
+        val INCLUDED = stringSetPreferencesKey("included_cal_ids")
         val ONLY_CALENDAR = stringPreferencesKey("only_calendar_id")
+        val CALENDAR_FILES = stringPreferencesKey("calendar_files")
         val CALENDAR_FILE_FOLDER = stringPreferencesKey("calendar_file_folder")
         val CALENDAR_FILE_NAME = stringPreferencesKey("calendar_file_name")
         val CALENDAR_FILE_CACHE = stringPreferencesKey("calendar_file_cache")

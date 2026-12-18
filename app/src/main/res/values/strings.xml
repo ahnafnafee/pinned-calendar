@@ -142,10 +142,9 @@
     <string name="calendar_file_choose_file">Choose calendar file</string>
     <string name="calendar_file_disconnect">Disconnect file</string>
     <string name="calendar_file_unavailable">Could not open a calendar file. Save an .ics file on this phone and choose its folder again.</string>
-    <string name="settings_calendar_choose_one">Show only one calendar</string>
-    <string name="settings_calendar_only_selected">Only this calendar is shown</string>
-    <string name="settings_calendar_show_all">Show all calendars</string>
-    <string name="settings_calendar_unavailable">The selected calendar is unavailable. Choose another or show all calendars.</string>
+    <string name="settings_calendar_choose">Choose calendars</string>
+    <string name="settings_calendar_selection_count">%1$d of %2$d selected</string>
+    <string name="settings_calendar_select_all">Select all</string>
     <string name="settings_calendar_proton">Using Proton Calendar?</string>
     <string name="calendar_file_proton_free">On a free plan, export your calendar from Proton Calendar on the web. Then use Calendar file in these settings.</string>
     <string name="settings_calendar_proton_help">Pinned Calendar reads calendars synced to Android. If you have a paid Proton plan, create a read-only sharing link in Proton Calendar on the web. Subscribe to the link in a calendar service that syncs to Android, such as Google Calendar. Enable sync for that calendar on your device, then select it here. Anyone with the link can see the details you choose to share.</string>

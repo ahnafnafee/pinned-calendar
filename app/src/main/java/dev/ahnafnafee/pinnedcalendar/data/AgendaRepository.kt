@@ -31,22 +31,24 @@ class AgendaRepository(
     suspend fun agenda(
         mode: WindowMode,
         excludedCalendarIds: Set<String>,
-        onlyCalendarId: String? = null,
-        calendarFile: CalendarFile? = null,
+        includedCalendarIds: Set<String>? = null,
+        calendarFiles: List<CalendarFile> = emptyList(),
     ): List<AgendaItem> {
         val (start, end) = windows.window(mode)
         val today = Instant.ofEpochMilli(start).atZone(zone).toLocalDate()
         val items = mutableListOf<AgendaItem>()
 
-        val calendarItems = if (hasCalendarPermission() && onlyCalendarId != CalendarFile.SOURCE_ID) {
-            events.eventsInWindow(start, end, excludedCalendarIds, onlyCalendarId)
+        val calendarItems = if (hasCalendarPermission()) {
+            events.eventsInWindow(start, end, excludedCalendarIds, includedCalendarIds)
         } else emptyList()
 
-        val fileEnabled = onlyCalendarId == CalendarFile.SOURCE_ID ||
-            (onlyCalendarId == null && CalendarFile.SOURCE_ID !in excludedCalendarIds)
-        val fileItems = if (calendarFile != null && fileEnabled) {
-            CalendarFileRepository(context, zone).events(calendarFile, Instant.ofEpochMilli(start), Instant.ofEpochMilli(end))
-        } else emptyList()
+        val fileRepository = CalendarFileRepository(context, zone)
+        val fileItems = calendarFiles.filter { file ->
+            includedCalendarIds?.contains(file.sourceId) ?: (file.sourceId !in excludedCalendarIds)
+        }.flatMap { file ->
+            fileRepository.events(file, Instant.ofEpochMilli(start), Instant.ofEpochMilli(end))
+                .map { it.copy(id = "${file.sourceId}_${it.id}") }
+        }
 
         val allEvents = calendarItems + fileItems
         items += if (mode == WindowMode.TODAY) allEvents.map { it.copy(displayDate = today) } else allEvents

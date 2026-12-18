@@ -98,10 +98,9 @@
     <string name="calendar_file_choose_file">选择日历文件</string>
     <string name="calendar_file_disconnect">断开文件连接</string>
     <string name="calendar_file_unavailable">无法打开日历文件。请将 .ics 文件保存到此手机，然后重新选择其文件夹。</string>
-    <string name="settings_calendar_choose_one">仅显示一个日历</string>
-    <string name="settings_calendar_only_selected">仅显示此日历</string>
-    <string name="settings_calendar_show_all">显示所有日历</string>
-    <string name="settings_calendar_unavailable">所选日历不可用。请选择其他日历或显示所有日历。</string>
+    <string name="settings_calendar_choose">选择日历</string>
+    <string name="settings_calendar_selection_count">已选择 %1$d 个，共 %2$d 个</string>
+    <string name="settings_calendar_select_all">全选</string>
     <string name="settings_calendar_proton">正在使用 Proton Calendar？</string>
     <string name="calendar_file_proton_free">使用免费方案时，请在 Proton Calendar 网页版导出日历，然后在这里选择“日历文件”。</string>
     <string name="settings_calendar_proton_help">如果您使用 Proton 付费方案，请在网页版创建只读共享链接。在可同步至 Android 的服务（如 Google 日历）中订阅该链接。开启同步，然后在此选择日历。任何获得链接的人都能查看您共享的详情。</string>

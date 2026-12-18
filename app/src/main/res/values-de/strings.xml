@@ -98,10 +98,9 @@
     <string name="calendar_file_choose_file">Kalenderdatei auswählen</string>
     <string name="calendar_file_disconnect">Datei trennen</string>
     <string name="calendar_file_unavailable">Die Kalenderdatei konnte nicht geöffnet werden. Speichere eine .ics-Datei auf diesem Handy und wähle den Ordner erneut aus.</string>
-    <string name="settings_calendar_choose_one">Nur einen Kalender anzeigen</string>
-    <string name="settings_calendar_only_selected">Nur dieser Kalender wird angezeigt</string>
-    <string name="settings_calendar_show_all">Alle Kalender anzeigen</string>
-    <string name="settings_calendar_unavailable">Der ausgewählte Kalender ist nicht verfügbar. Wähle einen anderen oder zeige alle an.</string>
+    <string name="settings_calendar_choose">Kalender auswählen</string>
+    <string name="settings_calendar_selection_count">%1$d von %2$d ausgewählt</string>
+    <string name="settings_calendar_select_all">Alle auswählen</string>
     <string name="settings_calendar_proton">Nutzt du Proton Calendar?</string>
     <string name="calendar_file_proton_free">Exportiere deinen Kalender im kostenlosen Tarif aus Proton Calendar im Web. Wähle dann hier in den Einstellungen Kalenderdatei aus.</string>
     <string name="settings_calendar_proton_help">Erstelle mit einem kostenpflichtigen Proton-Tarif im Web einen schreibgeschützten Freigabelink. Abonniere ihn in einem Dienst mit Android-Synchronisierung, etwa Google Kalender. Aktiviere die Synchronisierung und wähle den Kalender hier aus. Alle mit dem Link können die freigegebenen Details sehen.</string>
